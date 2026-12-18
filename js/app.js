@@ -161,18 +161,18 @@
     if (m) return { v: m[1], n: Math.min(10, Math.max(1, +m[2])) };
     var k = /^kartica(?:-(p\d+|z\d+))?$/.exec(h);
     if (k) return { v: 'kartica', k: k[1] || '' };
-    if (h === 'spomin' || h === 'nalepke') return { v: h };
+    if (h === 'spomin' || h === 'nalepke' || h === 'zasebnost') return { v: h };
     if (h === 'natisni' || h === 'admin' || h === 'odkleni' || h === 'predstran' || h === 'domov') return { v: h };
     return { v: odklenjeno() ? 'domov' : 'predstran' };
   }
   function render() {
     var r = parse();
     if (r.v === 'odkleni') { openSheet(); r = { v: 'domov' }; }
-    var map = { predstran: 'vIntro', domov: 'vHome', zgodba: 'vStory', barvaj: 'vColor', natisni: 'vPrint', admin: 'vAdmin', spomin: 'vMemory', nalepke: 'vStickers', kartica: 'vCard' };
+    var map = { predstran: 'vIntro', domov: 'vHome', zgodba: 'vStory', barvaj: 'vColor', natisni: 'vPrint', admin: 'vAdmin', spomin: 'vMemory', nalepke: 'vStickers', kartica: 'vCard', zasebnost: 'vLegal' };
     var changed = view !== r.v + (r.n || '') + (r.k || '');
     document.body.classList.toggle('on-intro', r.v === 'predstran');
     if (window.MP_INTRO) MP_INTRO.active(r.v === 'predstran');
-    ['vIntro', 'vHome', 'vStory', 'vColor', 'vPrint', 'vAdmin', 'vMemory', 'vStickers', 'vCard'].forEach(function (id) { $(id).classList.toggle('hidden', id !== map[r.v]); });
+    ['vIntro', 'vHome', 'vStory', 'vColor', 'vPrint', 'vAdmin', 'vMemory', 'vStickers', 'vCard', 'vLegal'].forEach(function (id) { $(id).classList.toggle('hidden', id !== map[r.v]); });
     if (r.v !== 'zgodba') stopAudio();
     if (r.v === 'domov') renderHome();
     if (r.v === 'zgodba') renderStory(r.n, !changed);
@@ -339,6 +339,29 @@
     }).join('');
     doPrint('<div class="pp key"><h1>🌈 ' + esc(t('kljucNaslov')) + '</h1><img src="img/liki.jpg"><table>' + rows + '</table><p style="font-size:11pt;color:#7A6A58;margin-top:4mm">○ = ' + esc(t('kljucPobarvaj')) + '</p></div>');
   }
+  function printParents() {
+    var url = 'raxdev-apps.github.io/rainbowfriends';
+    var liki = ['rubi', 'oli', 'lulu', 'pino', 'milo', 'bruno'].map(function (id) { return '<img src="img/liki/' + id + '.png" alt="">'; }).join('');
+    doPrint('<div class="pp nav">' +
+      '<div class="nh"><img class="ni" src="icons/icon-192.png" alt=""><div><h1>Mavrični prijatelji</h1><p>Kako začeti · navodila za starše</p></div><img class="nq" src="' + qrSrc(0) + '" alt=""></div>' +
+      '<ol class="ns">' +
+      '<li><b>Odprite aplikacijo.</b> Skenirajte QR kodo desno zgoraj ali v brskalnik vpišite <u>' + url + '</u>.</li>' +
+      '<li><b>Odklenite zbirko.</b> Tapnite »Imam kodo« in vpišite svojo kodo:<span class="kd">&nbsp;</span>Ena koda velja za eno napravo, za vedno.</li>' +
+      '<li><b>Prenesite za uporabo brez interneta.</b> Na domači strani tapnite »Prenesi«. Potem deluje tudi v letalskem načinu.</li>' +
+      '<li><b>Dodajte na začetni zaslon.</b> iPhone in iPad: v Safariju tapnite Deli → »Dodaj na začetni zaslon«. Android: tapnite »Namesti aplikacijo«.</li>' +
+      '</ol>' +
+      '<h2>Kaj vas čaka</h2>' +
+      '<div class="nk"><div>🎧 <b>10 zgodbic</b> z glasom, vprašanjem za pogovor in naukom</div><div>🖍️ <b>10 pobarvank</b> za barvanje v aplikaciji ali tisk</div>' +
+      '<div>🎲 <b>Dve igri:</b> Mavrični travnik in Spomin</div><div>⭐ <b>Album 16 nalepk</b> za vsak uspeh</div>' +
+      '<div>🏅 <b>Diploma</b> z otrokovim imenom</div><div>💌 <b>Kartica za babico</b> z otrokovo pobarvanko</div></div>' +
+      '<h2>Nasveti</h2>' +
+      '<ul class="nt"><li>Ena zgodbica na večer je dovolj. Po pripovedi skupaj odgovorita na vprašanje za pogovor.</li>' +
+      '<li>Po zgodbici naj otrok pobarva istega prijatelja – v aplikaciji ali na papirju.</li>' +
+      '<li>Pod »Natisni« najdete knjigice, pobarvanke, barvni ključ, QR kode in diplomo za A4.</li>' +
+      '<li>Ob menjavi telefona nam pišite s kodo in jo ponastavimo.</li></ul>' +
+      '<div class="nf"><div class="nl">' + liki + '</div><p>Pomoč: janez.rakovec28@gmail.com · RAXDEV</p></div>' +
+      '</div>');
+  }
   function renderPrint() {
     var ok = odklenjeno();
     var items = ZG.map(function (z) {
@@ -348,7 +371,9 @@
     }).join('');
     items += '<div class="pitem"><img src="img/liki.jpg" alt="" style="object-fit:contain"><div class="pt"><b>' + esc(t('pKljuc')) + '</b><small>' + esc(t('pKljucOpis')) + '</small></div><div class="pb"><button class="btn btn-light xs" id="pKey">🖨️ ' + esc(t('natisniZgodbico')) + '</button></div></div>';
     items += '<div class="pitem"><img src="' + qrSrc(0) + '" alt="" style="object-fit:contain;background:#fff"><div class="pt"><b>' + esc(t('pQr')) + '</b><small>' + esc(t('pQrOpis')) + '</small></div><div class="pb"><button class="btn btn-light xs" id="pQr">🖨️ ' + esc(t('natisniZgodbico')) + '</button></div></div>';
+    items += '<div class="pitem"><img src="icons/icon-192.png" alt="" style="object-fit:contain;background:#fff"><div class="pt"><b>Navodila za starše</b><small>En list: kako začeti, kaj vas čaka, nasveti</small></div><div class="pb"><button class="btn btn-light xs" id="pNav">🖨️ ' + esc(t('natisniZgodbico')) + '</button></div></div>';
     $('printList').innerHTML = items;
+    $('pNav').addEventListener('click', printParents);
     $('printList').querySelectorAll('[data-ps]').forEach(function (b) { b.addEventListener('click', function () { printStory(+b.dataset.ps); }); });
     $('printList').querySelectorAll('[data-pb]').forEach(function (b) { b.addEventListener('click', function () { printBW(+b.dataset.pb); }); });
     $('printList').querySelectorAll('[data-act=odkleni]').forEach(function (b) { b.addEventListener('click', openSheet); });

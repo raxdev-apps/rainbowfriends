@@ -1,6 +1,6 @@
 /* Mavrični prijatelji · service worker (offline)
    Ob vsaki spremembi datotek aplikacije povečaj VERZIJA, da se lupina osveži. */
-const VERZIJA = 'v1.5.2';
+const VERZIJA = 'v1.6.0';
 const LUPINA = 'mp-lupina-' + VERZIJA;
 const ZVOK = 'mp-zvok-v1'; // posnetki ostanejo shranjeni tudi ob novi verziji lupine
 
@@ -30,6 +30,7 @@ const DATOTEKE = [
   'img/liki/bruno.png',
   'js/admin.js',
   'img/liki.jpg',
+  'img/og.jpg',
   'img/diploma-primer.jpg',
   'img/kartica-primer.jpg',
   'img/qr/qr_predstran.png',
