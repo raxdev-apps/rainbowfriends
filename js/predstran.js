@@ -35,17 +35,13 @@
   /* ---------- iskrice (canvas) ---------- */
   var cv = $('iSpark'), cx = cv.getContext('2d'), parts = [], dpr = Math.min(2, window.devicePixelRatio || 1);
   var COLS = ['#E53935', '#F57C00', '#FBC02D', '#43A047', '#1E88E5', '#B197FC', '#FFFFFF'];
-  function size() { var r = cv.getBoundingClientRect(); cv.width = r.width * dpr; cv.height = r.height * dpr; }
+  function size() { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
   function add(x, y, c, burstMode) {
     var a = Math.random() * Math.PI * 2, sp = burstMode ? 2 + Math.random() * 4 : .3 + Math.random() * .8;
     parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (burstMode ? 1.5 : .4), r: 2 + Math.random() * 4, c: c || COLS[(Math.random() * COLS.length) | 0], l: 1, star: Math.random() < .5 });
     if (parts.length > 260) parts.shift();
   }
-  function burst(cx0, cy0, c) {
-    var r = cv.getBoundingClientRect();
-    if (cy0 < r.top || cy0 > r.bottom) return;
-    for (var i = 0; i < 26; i++) add(cx0 - r.left, cy0 - r.top, i % 3 ? c : null, true);
-  }
+  function burst(x, y, c) { for (var i = 0; i < 26; i++) add(x, y, i % 3 ? c : null, true); }
   function drawStar(x, y, r) {
     cx.beginPath();
     for (var i = 0; i < 10; i++) { var a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * .45 : r; cx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
@@ -56,7 +52,8 @@
     if (!on) return;
     raf = requestAnimationFrame(tick);
     var w = cv.width / dpr, h = cv.height / dpr;
-    if (!reduce && ts - lastAmb > 260) { lastAmb = ts; add(Math.random() * w, h * (.35 + Math.random() * .5), null, false); }
+    var hr = hero.getBoundingClientRect();
+    if (!reduce && ts - lastAmb > 260 && hr.bottom > 0) { lastAmb = ts; add(Math.random() * w, hr.top + hr.height * (.35 + Math.random() * .5), null, false); }
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, h);
     for (var i = parts.length - 1; i >= 0; i--) {
       var p = parts[i];
@@ -68,11 +65,16 @@
     cx.globalAlpha = 1;
     carTick(ts); magicTick(ts);
   }
-  var lastMove = 0;
-  $('vIntro').querySelector('.i-hero').addEventListener('pointermove', function (e) {
-    if (reduce || e.timeStamp - lastMove < 30) return; lastMove = e.timeStamp;
-    var r = cv.getBoundingClientRect(); add(e.clientX - r.left, e.clientY - r.top, null, false); add(e.clientX - r.left, e.clientY - r.top, null, false);
-  });
+  // iskrice za prstom / miško po celi predstrani (tudi med drsenjem na telefonu)
+  var hero = $('vIntro').querySelector('.i-hero'), lastMove = 0;
+  function trail(x, y, t) {
+    if (!on || reduce || t - lastMove < 24) return; lastMove = t;
+    for (var i = 0; i < 3; i++) add(x + (Math.random() - .5) * 10, y + (Math.random() - .5) * 10, null, false);
+  }
+  window.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' || e.buttons) trail(e.clientX, e.clientY, e.timeStamp); }, { passive: true });
+  window.addEventListener('touchmove', function (e) { var tt = e.touches[0]; if (tt) trail(tt.clientX, tt.clientY, e.timeStamp); }, { passive: true });
+  window.addEventListener('touchstart', function (e) { var tt = e.touches[0]; if (on && tt && !reduce) for (var i = 0; i < 10; i++) add(tt.clientX, tt.clientY, null, true); }, { passive: true });
+  window.addEventListener('mousedown', function (e) { if (on && !reduce) for (var i = 0; i < 12; i++) add(e.clientX, e.clientY, null, true); });
 
   /* ---------- 3D vrtiljak naslovnic ---------- */
   var ring = $('iRing'), car = $('iCar'), N = A.zg.length, ang = 0, vel = 0, drag = null, R = 300, cw = 180, lastT = 0, hoverStop = false;
