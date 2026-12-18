@@ -267,3 +267,6 @@ table.adm input{min-height:36px;border-radius:10px;border:2px solid var(--line);
   .pitem .pb .btn{flex:1}
 }
 @media(min-width:1400px){.wrap{max-width:1200px}.hdr{max-width:1200px}.book{max-width:780px}}
+
+.rxfb{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px 0 11px;border-radius:999px;background:#fff;border:1px solid #DADCE0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:14px;color:#2B2623;box-shadow:0 3px 0 rgba(43,38,35,.1)}
+@media(max-width:640px){.rxfb{width:42px;padding:0;justify-content:center}.rxfb span{display:none}}

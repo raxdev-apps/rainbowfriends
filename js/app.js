@@ -410,6 +410,7 @@
   function lockMsg(k, cls) { lastMsg = k ? [k, cls] : null; var el = $('lockMsg'); el.textContent = k ? t(k) : ''; el.className = 'msg ' + (cls || ''); }
   function openSheet() {
     if (odklenjeno()) return;
+    $('lnkBuy2').href = CONFIG.kupiUrl;
     $('sheet').classList.remove('hidden');
     $('testBadge').classList.toggle('hidden', !CONFIG.testniNacin);
     lockMsg(null);
@@ -455,11 +456,15 @@
   var w = 0;
   (function waitRX() {
     if (window.RXCloud) {
+      var fb = $('rxFallback'); if (fb) fb.remove();
       try { RXCloud.init({ app: 'mavricni-prijatelji', keys: ['mp_jezik', 'mp_poslusano'], mount: '#rxSlot', lang: 'sl', theme: 'light', compact: window.innerWidth < 640 }); } catch (e) {}
       if (window.MP_ADMIN) MP_ADMIN.rxReady();
     } else if (w++ < 40) setTimeout(waitRX, 150);
   })();
 
+  $('rxFallback').addEventListener('click', function () {
+    toast(navigator.onLine ? 'Google prijava deluje na raxdev-apps.github.io/rainbowfriends' : 'Za prijavo z Google potrebuješ internet.');
+  });
   window.MP_APP = { avatar: avatar, liki: LIKI, t: t, lang: function () { return lang; }, odklenjeno: odklenjeno, prosto: prosto, imaPobarvanko: imaPobarvanko, render: render, config: CONFIG, zg: ZG, img: img };
 
   document.addEventListener('DOMContentLoaded', function () {});
