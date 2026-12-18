@@ -78,7 +78,7 @@ body:not(.on-intro) .hb-open{display:none}
 .i-ticks li::before{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#D3F9D8;color:#2B8A3E;margin-right:8px;font-size:13px}
 
 /* ---------- 3D vrtiljak naslovnic ---------- */
-.carousel{position:relative;height:clamp(300px,56vw,460px);perspective:1100px;margin:26px auto 0;touch-action:pan-y;cursor:grab;user-select:none}
+.carousel{position:relative;height:clamp(320px,52vw,540px);perspective:1100px;margin:26px auto 0;touch-action:pan-y;cursor:grab;user-select:none}
 .carousel:active{cursor:grabbing}
 .car-ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
 .car-ring a{position:absolute;width:var(--cw);height:calc(var(--cw)*4/3);left:calc(var(--cw)/-2);top:calc(var(--cw)*-2/3);border-radius:18px;overflow:hidden;

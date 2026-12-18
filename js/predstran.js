@@ -83,7 +83,8 @@
   }).join('');
   var cards = [].slice.call(ring.children);
   function layout() {
-    var w = car.clientWidth; cw = Math.max(120, Math.min(230, w * .34));
+    var w = car.clientWidth; if (!w) return;
+    cw = Math.round(Math.max(120, Math.min(270, w * (w < 640 ? .42 : .3), car.clientHeight * .62)));
     R = Math.round((cw / 2) / Math.tan(Math.PI / N) * 1.12);
     car.style.setProperty('--cw', cw + 'px');
     cards.forEach(function (c, i) { c.style.transform = 'rotateY(' + (i * 360 / N) + 'deg) translateZ(' + R + 'px)'; });
@@ -108,6 +109,9 @@
   window.addEventListener('pointerup', function () { if (drag) { drag.end = drag.moved; setTimeout(function () { drag = null; }, 0); } });
   car.addEventListener('click', function (e) { if (drag && drag.end > 8) { e.preventDefault(); return; } var a = e.target.closest('a'); if (a && !A.prosto('z', +a.getAttribute('href').split('-')[1])) { e.preventDefault(); window.MP_OPEN_SHEET(); } }, true);
   window.addEventListener('resize', function () { layout(); size(); });
+  // velikost vrtiljaka se izmeri vsakič, ko se spremeni prostor (tudi ob prvem izrisu strani)
+  if ('ResizeObserver' in window) new ResizeObserver(function () { layout(); }).observe(car);
+  window.addEventListener('load', layout);
 
   /* ---------- vzorec pripovedi ---------- */
   var aud = $('iAud'), bars = $('iBars'), barT = 0;
