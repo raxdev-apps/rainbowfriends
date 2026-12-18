@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mavrični prijatelji: Pot skozi Mavrični travnik</title>
+  <!-- Offline: lokalni Tailwind CSS in pisave (brez CDN) -->
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/igra.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FFFDF5">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <style>
+    :root {
+      --rubi: #E63946;
+      --oli: #F77F00;
+      --lulu: #FFC300;
+      --pino: #40B556;
+      --milo: #2B95D6;
+      --bruno: #8D5524;
+      --ink: #2B2623;
+      --cream: #FFFDF5;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Nunito', ui-rounded, 'Hiragino Maru Gothic ProN', sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #BFE9FF 0%, #E7F7FF 34%, #FDF8E4 65%, #DDF4C6 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Fredoka', 'Nunito', ui-rounded, sans-serif;
+    }
+
+    /* Soft tactile buttons */
+    .btn-bouncy {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+    }
+    .btn-bouncy:hover { transform: translateY(-2px); }
+    .btn-bouncy:active { transform: translateY(2px) scale(0.97); }
+
+    .shadow-toy {
+      box-shadow: 0 6px 0 rgba(43, 38, 35, 0.18), 0 10px 24px rgba(43, 38, 35, 0.08);
+    }
+    .shadow-toy-sm {
+      box-shadow: 0 4px 0 rgba(43, 38, 35, 0.14);
+    }
+
+    /* Gentle floating clouds */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(18px); }
+    }
+    .cloud-float { animation: floatSlow 9s ease-in-out infinite; }
+    .cloud-float-delay { animation: floatSlow 12s ease-in-out infinite reverse; }
+
+    /* Active player pulse */
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(255, 195, 0, 0)); }
+      50% { transform: scale(1.13); filter: drop-shadow(0 0 8px rgba(255, 195, 0, 0.95)); }
+    }
+    .token-active { animation: pulseRing 1.3s ease-in-out infinite; }
+
+    /* Pop-in for modals */
+    @keyframes popIn {
+      0% { transform: scale(0.84) translateY(14px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    /* Twinkle stars */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.55; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .star-twinkle { animation: twinkle 1.8s ease-in-out infinite; }
+
+    /* 3D Color Die */
+    .die-scene {
+      width: 96px;
+      height: 96px;
+      perspective: 420px;
+      margin: 0 auto;
+    }
+    .die-cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.78s cubic-bezier(0.22, 1.18, 0.38, 1);
+      cursor: pointer;
+    }
+    .die-face {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      border: 4px solid #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0,0,0,0.12);
+      backface-visibility: hidden;
+    }
+    .die-face-front  { transform: rotateY(0deg) translateZ(48px); }
+    .die-face-back   { transform: rotateY(180deg) translateZ(48px); }
+    .die-face-right  { transform: rotateY(90deg) translateZ(48px); }
+    .die-face-left   { transform: rotateY(-90deg) translateZ(48px); }
+    .die-face-top    { transform: rotateX(90deg) translateZ(48px); }
+    .die-face-bottom { transform: rotateX(-90deg) translateZ(48px); }
+
+    @keyframes dieWobble {
+      0% { transform: rotateX(0deg) rotateY(0deg) scale(1); }
+      25% { transform: rotateX(180deg) rotateY(120deg) scale(1.1); }
+      50% { transform: rotateX(360deg) rotateY(280deg) scale(0.95); }
+      75% { transform: rotateX(540deg) rotateY(420deg) scale(1.06); }
+      100% { transform: rotateX(720deg) rotateY(540deg) scale(1); }
+    }
+    .die-rolling { animation: dieWobble 0.65s ease-out; }
+
+    /* Confetti particles */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.9; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: 0;
+      width: 12px;
+      height: 16px;
+      border-radius: 3px;
+      z-index: 90;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    /* Coloring SVG region hover/touch */
+    .color-region {
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .color-region:hover {
+      filter: brightness(0.95);
+    }
+
+    /* Drawing canvas overlay */
+    #drawCanvas {
+      touch-action: none;
+    }
+
+    /* Hide scrollbar cleanly on palette */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Board stone active highlight */
+    .stone-path-item {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stone-path-item:hover {
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP COMPACT HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-[#FFFDF5]/95 backdrop-blur-md border-b-4 border-[#FFE29A] shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+      <!-- Brand / Home -->
+      <button id="btnHome" type="button" class="flex items-center gap-2 text-left btn-bouncy focus:outline-none">
+        <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FFEC99] to-[#FFF9DB] border-2 border-[#FFD43B] flex items-center justify-center shadow-sm shrink-0">
+          <!-- Small rainbow SVG icon -->
+          <svg viewBox="0 0 36 24" class="w-7 h-5" aria-hidden="true">
+            <path d="M3 22 A15 15 0 0 1 33 22" fill="none" stroke="#E63946" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M6.5 22 A11.5 11.5 0 0 1 29.5 22" fill="none" stroke="#F77F00" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M10 22 A8 8 0 0 1 26 22" fill="none" stroke="#FFC300" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M13.5 22 A4.5 4.5 0 0 1 22.5 22" fill="none" stroke="#40B556" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div>
+          <div id="hdrTitle" class="font-display font-bold text-base sm:text-lg leading-tight text-[#2B2623]">Mavrični prijatelji</div>
+          <div id="hdrSubtitle" class="text-[11px] sm:text-xs font-bold text-[#7A6A58] leading-tight">Pot skozi Mavrični travnik</div>
+        </div>
+      </button>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Nazaj v aplikacijo (zgodbice) -->
+        <a id="btnBackApp" href="index.html" class="btn-bouncy min-h-[44px] px-3 sm:px-4 rounded-2xl bg-[#E7F5FF] hover:bg-[#D0EBFF] border-2 border-[#74C0FC] text-[#1864AB] font-display font-semibold text-sm flex items-center gap-1.5 shadow-sm">
+          <span>📚</span><span id="btnBackAppText">Zgodbice</span>
+        </a>
+        <!-- Quick jump to Coloring Page -->
+        <button id="btnNavColoring" type="button" class="btn-bouncy min-h-[44px] px-3 sm:px-4 rounded-2xl bg-[#FFF3BF] hover:bg-[#FFE066] border-2 border-[#F59F00] text-[#5C3D00] font-display font-semibold text-sm flex items-center gap-1.5 shadow-sm">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 22 9.9C22 6.1 17.5 3 12 3zm-4.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4.5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 3.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+          <span id="btnNavColoringText">Pobarvanka</span>
+        </button>
+
+        <!-- Mute Toggle -->
+        <button id="btnMute" type="button" aria-label="Sound toggle" class="btn-bouncy min-w-[44px] min-h-[44px] px-2.5 rounded-2xl bg-white hover:bg-[#F1F3F5] border-2 border-[#E9ECEF] text-[#2B2623] flex items-center justify-center shadow-sm">
+          <span id="muteIcon" class="text-lg">🔊</span>
+        </button>
+
+        <!-- Language Switcher -->
+        <div class="hidden bg-[#F3EFE6] p-1 rounded-2xl border-2 border-[#E5DEC9]">
+          <button type="button" data-lang="sl" class="lang-btn min-w-[36px] min-h-[34px] rounded-xl font-display font-bold text-xs px-2 transition">SL</button>
+          <button type="button" data-lang="en" class="lang-btn min-w-[36px] min-h-[34px] rounded-xl font-display font-bold text-xs px-2 transition">EN</button>
+          <button type="button" data-lang="de" class="lang-btn min-w-[36px] min-h-[34px] rounded-xl font-display font-bold text-xs px-2 transition">DE</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN APP CONTAINER ==================== -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 py-5 sm:py-7">
+
+    <!-- ==================== 1. SETUP / WELCOME SCREEN ==================== -->
+    <section id="viewSetup" class="space-y-6">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#9DE0FF] via-[#D8F3FF] to-[#E6F7CE] border-4 border-white shadow-toy p-5 sm:p-8 text-center">
+        <!-- Decorative SVG Clouds -->
+        <svg viewBox="0 0 120 50" class="absolute top-4 left-4 w-20 sm:w-28 opacity-90 cloud-float pointer-events-none">
+          <ellipse cx="38" cy="30" rx="26" ry="15" fill="#fff"/>
+          <ellipse cx="62" cy="22" rx="24" ry="16" fill="#fff"/>
+          <ellipse cx="86" cy="31" rx="22" ry="13" fill="#fff"/>
+        </svg>
+        <svg viewBox="0 0 120 50" class="absolute top-7 right-5 w-16 sm:w-24 opacity-85 cloud-float-delay pointer-events-none">
+          <ellipse cx="38" cy="30" rx="24" ry="14" fill="#fff"/>
+          <ellipse cx="64" cy="23" rx="22" ry="15" fill="#fff"/>
+          <ellipse cx="86" cy="32" rx="20" ry="12" fill="#fff"/>
+        </svg>
+        <!-- Sun -->
+        <div class="absolute -top-5 -right-5 w-20 h-20 rounded-full bg-[#FFE066] opacity-90 pointer-events-none"></div>
+
+        <!-- Rainbow Arc SVG -->
+        <div class="relative z-10 max-w-xs mx-auto -mb-2">
+          <svg viewBox="0 0 260 110" class="w-full h-auto drop-shadow-sm">
+            <path d="M20 105 A110 110 0 0 1 240 105" fill="none" stroke="#E63946" stroke-width="13" stroke-linecap="round"/>
+            <path d="M35 105 A95 95 0 0 1 225 105" fill="none" stroke="#F77F00" stroke-width="13" stroke-linecap="round"/>
+            <path d="M50 105 A80 80 0 0 1 210 105" fill="none" stroke="#FFC300" stroke-width="13" stroke-linecap="round"/>
+            <path d="M65 105 A65 65 0 0 1 195 105" fill="none" stroke="#40B556" stroke-width="13" stroke-linecap="round"/>
+            <path d="M80 105 A50 50 0 0 1 180 105" fill="none" stroke="#2B95D6" stroke-width="13" stroke-linecap="round"/>
+            <path d="M95 105 A35 35 0 0 1 165 105" fill="none" stroke="#8D5524" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+          </svg>
+        </div>
+
+        <h1 id="setupTitle" class="relative z-10 font-display font-bold text-3xl sm:text-5xl text-[#2B2623] tracking-tight drop-shadow-sm">
+          Pot skozi Mavrični travnik
+        </h1>
+        <p id="setupDesc" class="relative z-10 mt-2 text-base sm:text-lg font-bold text-[#4A423A] max-w-xl mx-auto">
+          Zberi prijatelje, zavrti barvno kocko in odkrij vseh 10 zgodbic!
+        </p>
+      </div>
+
+      <!-- Setup Card -->
+      <div class="bg-[#FFFDF5] rounded-[2rem] border-4 border-[#FFE8A3] shadow-toy p-5 sm:p-7 space-y-6">
+        <!-- Player Count Selector -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 id="lblPlayerCount" class="font-display font-bold text-xl sm:text-2xl text-[#2B2623]">1. Koliko prijateljev igra?</h2>
+          <div class="flex gap-2" id="playerCountBtns">
+            <button type="button" data-count="1" class="btn-bouncy count-btn min-w-[56px] min-h-[52px] rounded-2xl border-3 font-display font-bold text-xl">1</button>
+            <button type="button" data-count="2" class="btn-bouncy count-btn min-w-[56px] min-h-[52px] rounded-2xl border-3 font-display font-bold text-xl">2</button>
+            <button type="button" data-count="3" class="btn-bouncy count-btn min-w-[56px] min-h-[52px] rounded-2xl border-3 font-display font-bold text-xl">3</button>
+            <button type="button" data-count="4" class="btn-bouncy count-btn min-w-[56px] min-h-[52px] rounded-2xl border-3 font-display font-bold text-xl">4</button>
+          </div>
+        </div>
+
+        <!-- Active Player Slots -->
+        <div>
+          <h2 id="lblPickChars" class="font-display font-bold text-xl sm:text-2xl text-[#2B2623] mb-3">2. Izberi like za igralce</h2>
+          <div id="playerSlots" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5"></div>
+
+          <!-- 6 Character Picker Grid -->
+          <div id="charPickerGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+        </div>
+
+        <!-- Start Button -->
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button id="btnStartGame" type="button" class="btn-bouncy w-full sm:w-auto min-h-[64px] px-10 rounded-3xl bg-gradient-to-b from-[#51CF66] to-[#2F9E44] text-white font-display font-bold text-2xl border-4 border-white shadow-toy flex items-center justify-center gap-3">
+            <span>🎲</span>
+            <span id="btnStartGameText">Začnimo igro!</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. BOARD GAME SCREEN ==================== -->
+    <section id="viewGame" class="hidden space-y-5">
+      <!-- Turn & Progress Bar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- Turn Banner & Tactile 3D Color Die -->
+        <div class="lg:col-span-5 bg-[#FFFDF5] rounded-[2rem] border-4 border-[#FFE29A] shadow-toy p-4 sm:p-5 flex flex-col items-center justify-between gap-3">
+          <!-- Current Player Banner -->
+          <div id="turnBanner" class="w-full flex items-center justify-center gap-3 px-4 py-2.5 rounded-2xl bg-[#FFF3BF] border-2 border-[#FFD43B]">
+            <div id="turnAvatar" class="w-11 h-11 shrink-0"></div>
+            <div class="text-left">
+              <div id="lblTurnNow" class="text-xs font-extrabold uppercase tracking-wide text-[#8C6D1F]">Na vrsti je:</div>
+              <div id="turnPlayerName" class="font-display font-bold text-xl text-[#2B2623] leading-tight">Rubi</div>
+            </div>
+          </div>
+
+          <!-- 3D Color Die -->
+          <div class="py-2 flex flex-col items-center gap-3">
+            <div class="die-scene" id="dieTouchArea" title="Tap to roll">
+              <div id="dieCube" class="die-cube">
+                <div class="die-face die-face-front"  style="background:#E63946;" data-face="0"></div>
+                <div class="die-face die-face-right"  style="background:#F77F00;" data-face="1"></div>
+                <div class="die-face die-face-back"   style="background:#FFC300;" data-face="2"></div>
+                <div class="die-face die-face-left"   style="background:#40B556;" data-face="3"></div>
+                <div class="die-face die-face-top"    style="background:#2B95D6;" data-face="4"></div>
+                <div class="die-face die-face-bottom" style="background:#8D5524;" data-face="5"></div>
+              </div>
+            </div>
+            <div id="dieResultText" class="min-h-[28px] font-display font-bold text-lg text-[#4A423A] text-center"></div>
+          </div>
+
+          <!-- Roll Button -->
+          <button id="btnRollDie" type="button" class="btn-bouncy w-full min-h-[58px] rounded-3xl bg-gradient-to-b from-[#FF922B] to-[#E8590C] text-white font-display font-bold text-2xl border-4 border-white shadow-toy flex items-center justify-center gap-2">
+            <span>🎲</span>
+            <span id="btnRollDieText">Vrzi kocko!</span>
+          </button>
+        </div>
+
+        <!-- Players Progress & Stars -->
+        <div class="lg:col-span-7 bg-[#FFFDF5] rounded-[2rem] border-4 border-[#CFEBC2] shadow-toy p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 id="lblProgress" class="font-display font-bold text-xl text-[#2B2623]">Napredek na travniku</h2>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-[#FFF3BF] border-2 border-[#FFD43B] font-display font-bold text-sm text-[#7A5900] flex items-center gap-1">
+                <span>⭐</span>
+                <span id="starsCounterText">0 / 10</span>
+              </span>
+              <button id="btnNewGameTop" type="button" class="btn-bouncy min-h-[40px] px-3 rounded-xl bg-[#F3EFE6] hover:bg-[#E8E2D4] text-xs font-bold text-[#5C5145]">
+                ↺ <span id="btnNewGameTopText">Nova igra</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="playersProgressList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+          <div id="gameHintText" class="text-xs sm:text-sm font-bold text-[#6C6051] bg-[#F4FAED] rounded-2xl px-3.5 py-2.5 border border-[#D4EBC4]">
+            Dotakni se polja z zvezdico (📖), da znova prebereš zgodbico!
+          </div>
+        </div>
+      </div>
+
+      <!-- 24-Field Winding Meadow Board -->
+      <div class="relative rounded-[2rem] bg-gradient-to-b from-[#CFF2B6] via-[#B8E69A] to-[#A4DC84] border-4 border-white shadow-toy p-3 sm:p-6 overflow-hidden">
+        <!-- Decorative SVG Meadow Elements (Brook near field 6, daisies, bridge) -->
+        <svg viewBox="0 0 1000 620" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none opacity-80">
+          <!-- Soft winding meadow grass path -->
+          <path d="M 85 88 L 915 88 Q 950 88 950 155 Q 950 225 915 225 L 85 225 Q 50 225 50 300 Q 50 375 85 375 L 915 375 Q 950 375 950 450 Q 950 525 915 525 L 85 525"
+                fill="none" stroke="#F8F3DE" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+          <path d="M 85 88 L 915 88 Q 950 88 950 155 Q 950 225 915 225 L 85 225 Q 50 225 50 300 Q 50 375 85 375 L 915 375 Q 950 375 950 450 Q 950 525 915 525 L 85 525"
+                fill="none" stroke="#E5D8B0" stroke-width="4" stroke-dasharray="12 12" stroke-linecap="round"/>
+          <!-- Blue brook curving near Field 6 -->
+          <path d="M 870 0 C 920 70, 960 110, 910 190 C 870 250, 960 320, 995 360"
+                fill="none" stroke="#74C0FC" stroke-width="34" stroke-linecap="round" opacity="0.8"/>
+          <path d="M 870 0 C 920 70, 960 110, 910 190 C 870 250, 960 320, 995 360"
+                fill="none" stroke="#D0EBFF" stroke-width="6" stroke-dasharray="16 20" stroke-linecap="round" opacity="0.85"/>
+          <!-- Wooden bridge accent -->
+          <rect x="888" y="138" width="52" height="24" rx="6" fill="#B0743A" stroke="#73451A" stroke-width="3" transform="rotate(-18 914 150)"/>
+          <!-- Tiny daisies -->
+          <g fill="#FFFFFF" opacity="0.9">
+            <circle cx="140" cy="158" r="8"/><circle cx="320" cy="302" r="7"/><circle cx="620" cy="160" r="8"/>
+            <circle cx="460" cy="450" r="8"/><circle cx="760" cy="304" r="7"/><circle cx="210" cy="452" r="7"/>
+          </g>
+          <g fill="#FFC300">
+            <circle cx="140" cy="158" r="3.5"/><circle cx="320" cy="302" r="3"/><circle cx="620" cy="160" r="3.5"/>
+            <circle cx="460" cy="450" r="3.5"/><circle cx="760" cy="304" r="3"/><circle cx="210" cy="452" r="3"/>
+          </g>
+        </svg>
+
+        <!-- Responsive 4-row S-curve grid (populated via JS) -->
+        <div id="boardGrid" class="relative z-10 flex flex-col gap-3 sm:gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. REWARD DIGITAL COLORING PAGE ==================== -->
+    <section id="viewColoring" class="hidden space-y-4">
+      <!-- Top Coloring Header -->
+      <div class="bg-[#FFFDF5] rounded-[2rem] border-4 border-[#FFE29A] shadow-toy p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 id="colorPageTitle" class="font-display font-bold text-2xl sm:text-3xl text-[#2B2623]">Mavrični krog na travniku</h2>
+          <p id="colorPageSubtitle" class="text-sm font-bold text-[#6C6051]">Tapni delček slike ali uporabi barvico, da oživiš vse prijatelje!</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="px-3.5 py-2 rounded-2xl bg-[#FFF3BF] border-2 border-[#FFD43B] font-display font-bold text-sm text-[#7A5900] flex items-center gap-1.5">
+            <span>🌈</span>
+            <span id="coloringProgressBadge">Obarvanih delov: 0 / 0</span>
+          </div>
+          <button id="btnBackToGame" type="button" class="btn-bouncy min-h-[44px] px-4 rounded-2xl bg-[#E7F5FF] hover:bg-[#D0EBFF] border-2 border-[#74C0FC] text-[#1864AB] font-display font-bold text-sm">
+            ← <span id="btnBackToGameText">Nazaj na igro</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode + Toolbar + Color Palette -->
+      <div class="bg-[#FFFDF5] rounded-[2rem] border-4 border-[#E5DEC9] shadow-toy p-4 space-y-3">
+        <!-- Mode & Actions Row -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Mode toggle -->
+          <div class="flex items-center gap-1.5 bg-[#F3EFE6] p-1 rounded-2xl border-2 border-[#E5DEC9]">
+            <button id="btnModeFill" type="button" class="mode-btn min-h-[42px] px-3.5 rounded-xl font-display font-bold text-sm flex items-center gap-1.5 transition">
+              <span>🪣</span> <span id="lblModeFill">Kanta (Tapni)</span>
+            </button>
+            <button id="btnModeBrush" type="button" class="mode-btn min-h-[42px] px-3.5 rounded-xl font-display font-bold text-sm flex items-center gap-1.5 transition">
+              <span>🖍️</span> <span id="lblModeBrush">Barvica (Riši)</span>
+            </button>
+          </div>
+
+          <!-- Brush Sizes (only visible in Brush mode) -->
+          <div id="brushSizeGroup" class="hidden items-center gap-1.5">
+            <button type="button" data-size="5" class="brush-size-btn min-w-[40px] min-h-[40px] rounded-xl border-2 font-display font-bold text-xs flex items-center justify-center">S</button>
+            <button type="button" data-size="11" class="brush-size-btn min-w-[40px] min-h-[40px] rounded-xl border-2 font-display font-bold text-xs flex items-center justify-center">M</button>
+            <button type="button" data-size="20" class="brush-size-btn min-w-[40px] min-h-[40px] rounded-xl border-2 font-display font-bold text-xs flex items-center justify-center">L</button>
+          </div>
+
+          <!-- Helper Buttons -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnColorKey" type="button" class="btn-bouncy min-h-[42px] px-3 rounded-xl bg-[#F3F0FF] hover:bg-[#E5DBFF] border-2 border-[#B197FC] text-[#5F3DC4] font-display font-bold text-xs sm:text-sm">
+              🎨 <span id="lblColorKey">Barvni ključ</span>
+            </button>
+            <button id="btnMagicHint" type="button" class="btn-bouncy min-h-[42px] px-3 rounded-xl bg-[#FFF3BF] hover:bg-[#FFE066] border-2 border-[#FCC419] text-[#7A5900] font-display font-bold text-xs sm:text-sm">
+              ✨ <span id="lblMagicHint">Čarobni namig</span>
+            </button>
+            <button id="btnUndo" type="button" class="btn-bouncy min-h-[42px] px-3 rounded-xl bg-white hover:bg-[#F1F3F5] border-2 border-[#DEE2E6] text-[#495057] font-display font-bold text-xs sm:text-sm">
+              ↩ <span id="lblUndo">Razveljavi</span>
+            </button>
+            <button id="btnClearColoring" type="button" class="btn-bouncy min-h-[42px] px-3 rounded-xl bg-[#FFF5F5] hover:bg-[#FFE3E3] border-2 border-[#FFA8A8] text-[#C92A2A] font-display font-bold text-xs sm:text-sm">
+              🧽 <span id="lblClear">Počisti</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Toggleable Color Key Strip -->
+        <div id="colorKeyStrip" class="hidden flex-wrap gap-2 p-3 rounded-2xl bg-[#F8F5EC] border-2 border-[#E5DEC9]"></div>
+
+        <!-- Big Chunky Color Palette -->
+        <div id="colorPalette" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 pt-0.5 sm:flex-wrap sm:overflow-visible"></div>
+      </div>
+
+      <!-- Coloring Canvas Container (SVG + synced overlay canvas) -->
+      <div class="bg-white rounded-[2rem] border-4 border-[#FFE29A] shadow-toy p-2 sm:p-4 relative">
+        <div id="coloringCelebrateBanner" class="hidden mb-3 p-3 rounded-2xl bg-gradient-to-r from-[#FFF3BF] via-[#D3F9D8] to-[#D0EBFF] border-2 border-[#FFD43B] text-center font-display font-bold text-base sm:text-lg text-[#2B2623]">
+          🎉 Čudovita umetnina! Vsi Mavrični prijatelji sijejo!
+        </div>
+
+        <div class="relative w-full max-w-[800px] mx-auto rounded-2xl overflow-hidden border-[3px] border-[#2B2623] bg-white" style="aspect-ratio: 800 / 560;">
+          <!-- Hand-crafted Storybook Inline SVG: "Mavrični krog na travniku" -->
+          <svg id="coloringSvg" viewBox="0 0 800 560" class="w-full h-full block select-none" xmlns="http://www.w3.org/2000/svg">
+            <!-- SKY -->
+            <rect id="rg-sky" class="color-region" data-hint="#BFE9FF" x="0" y="0" width="800" height="360" fill="#FFFFFF" stroke="#2B2623" stroke-width="2"/>
+
+            <!-- RAINBOW ARC (5 bands behind meadow) -->
+            <path id="rg-rb1" class="color-region" data-hint="#E63946" d="M 105 375 A 295 275 0 0 1 695 375 L 665 375 A 265 245 0 0 0 135 375 Z" fill="#FFFFFF" stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round"/>
+            <path id="rg-rb2" class="color-region" data-hint="#F77F00" d="M 135 375 A 265 245 0 0 1 665 375 L 635 375 A 235 215 0 0 0 165 375 Z" fill="#FFFFFF" stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round"/>
+            <path id="rg-rb3" class="color-region" data-hint="#FFC300" d="M 165 375 A 235 215 0 0 1 635 375 L 605 375 A 205 185 0 0 0 195 375 Z" fill="#FFFFFF" stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round"/>
+            <path id="rg-rb4" class="color-region" data-hint="#40B556" d="M 195 375 A 205 185 0 0 1 605 375 L 575 375 A 175 155 0 0 0 225 375 Z" fill="#FFFFFF" stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round"/>
+            <path id="rg-rb5" class="color-region" data-hint="#2B95D6" d="M 225 375 A 175 155 0 0 1 575 375 L 545 375 A 145 125 0 0 0 255 375 Z" fill="#FFFFFF" stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round"/>
+
+            <!-- SUN & RAYS -->
+            <g stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+              <polygon id="rg-ray1" class="color-region" data-hint="#FFC300" points="70,12 78,34 62,34" fill="#FFFFFF"/>
+              <polygon id="rg-ray2" class="color-region" data-hint="#FFC300" points="122,28 109,47 100,36" fill="#FFFFFF"/>
+              <polygon id="rg-ray3" class="color-region" data-hint="#FFC300" points="134,80 112,86 112,70" fill="#FFFFFF"/>
+              <polygon id="rg-ray4" class="color-region" data-hint="#FFC300" points="116,128 96,115 106,105" fill="#FFFFFF"/>
+              <polygon id="rg-ray5" class="color-region" data-hint="#FFC300" points="70,144 62,122 78,122" fill="#FFFFFF"/>
+              <polygon id="rg-ray6" class="color-region" data-hint="#FFC300" points="20,122 36,105 44,116" fill="#FFFFFF"/>
+              <polygon id="rg-ray7" class="color-region" data-hint="#FFC300" points="8,76 30,69 30,85" fill="#FFFFFF"/>
+              <polygon id="rg-ray8" class="color-region" data-hint="#FFC300" points="24,28 43,39 34,49" fill="#FFFFFF"/>
+              <circle id="rg-sun" class="color-region" data-hint="#FFE066" cx="70" cy="78" r="36" fill="#FFFFFF"/>
+              <!-- Sun smile -->
+              <circle cx="59" cy="73" r="3.2" fill="#2B2623"/>
+              <circle cx="81" cy="73" r="3.2" fill="#2B2623"/>
+              <path d="M58 86 Q70 97 82 86" fill="none" stroke="#2B2623" stroke-width="3"/>
+            </g>
+
+            <!-- CLOUDS -->
+            <path id="rg-cloud1" class="color-region" data-hint="#F1F8FF" d="M 190 95 Q 190 70 215 70 Q 225 50 250 55 Q 272 48 282 70 Q 305 72 302 95 Z" fill="#FFFFFF" stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round"/>
+            <path id="rg-cloud2" class="color-region" data-hint="#F1F8FF" d="M 555 88 Q 555 64 582 64 Q 594 42 622 48 Q 645 40 658 64 Q 684 68 680 88 Z" fill="#FFFFFF" stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round"/>
+
+            <!-- BACKGROUND HILL & FOREGROUND MEADOW -->
+            <path id="rg-hill" class="color-region" data-hint="#8CE99A" d="M 0 330 Q 200 280 410 330 Q 610 285 800 330 L 800 410 L 0 410 Z" fill="#FFFFFF" stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round"/>
+            <path id="rg-meadow" class="color-region" data-hint="#69DB7C" d="M 0 368 Q 400 342 800 368 L 800 560 L 0 560 Z" fill="#FFFFFF" stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round"/>
+
+            <!-- BUTTERFLIES -->
+            <g stroke="#2B2623" stroke-width="2.6" stroke-linejoin="round">
+              <ellipse id="rg-bf1l" class="color-region" data-hint="#F783AC" cx="222" cy="188" rx="12" ry="9" transform="rotate(-25 222 188)" fill="#FFFFFF"/>
+              <ellipse id="rg-bf1r" class="color-region" data-hint="#F783AC" cx="242" cy="188" rx="12" ry="9" transform="rotate(25 242 188)" fill="#FFFFFF"/>
+              <ellipse cx="232" cy="192" rx="3" ry="10" fill="#2B2623"/>
+              <ellipse id="rg-bf2l" class="color-region" data-hint="#B197FC" cx="628" cy="176" rx="12" ry="9" transform="rotate(-25 628 176)" fill="#FFFFFF"/>
+              <ellipse id="rg-bf2r" class="color-region" data-hint="#B197FC" cx="648" cy="176" rx="12" ry="9" transform="rotate(25 648 176)" fill="#FFFFFF"/>
+              <ellipse cx="638" cy="180" rx="3" ry="10" fill="#2B2623"/>
+            </g>
+
+            <!-- ============ 6 PERMANENT CHARACTERS ============ -->
+
+            <!-- 1. BRUNO (Brown Bear - Back Center Left) -->
+            <g stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+              <circle id="rg-bruno-earl" class="color-region" data-hint="#8D5524" cx="305" cy="238" r="19" fill="#FFFFFF"/>
+              <circle id="rg-bruno-earli" class="color-region" data-hint="#FFC078" cx="305" cy="238" r="9" fill="#FFFFFF"/>
+              <circle id="rg-bruno-earr" class="color-region" data-hint="#8D5524" cx="395" cy="238" r="19" fill="#FFFFFF"/>
+              <circle id="rg-bruno-earri" class="color-region" data-hint="#FFC078" cx="395" cy="238" r="9" fill="#FFFFFF"/>
+              <!-- Body -->
+              <ellipse id="rg-bruno-body" class="color-region" data-hint="#8D5524" cx="350" cy="368" rx="58" ry="62" fill="#FFFFFF"/>
+              <ellipse id="rg-bruno-belly" class="color-region" data-hint="#FFF3BF" cx="350" cy="378" rx="34" ry="38" fill="#FFFFFF"/>
+              <!-- Paws -->
+              <ellipse id="rg-bruno-pawl" class="color-region" data-hint="#8D5524" cx="298" cy="356" rx="17" ry="13" transform="rotate(-20 298 356)" fill="#FFFFFF"/>
+              <ellipse id="rg-bruno-pawr" class="color-region" data-hint="#8D5524" cx="402" cy="356" rx="17" ry="13" transform="rotate(20 402 356)" fill="#FFFFFF"/>
+              <!-- Head -->
+              <ellipse id="rg-bruno-head" class="color-region" data-hint="#8D5524" cx="350" cy="278" rx="52" ry="46" fill="#FFFFFF"/>
+              <ellipse id="rg-bruno-snout" class="color-region" data-hint="#FFF3BF" cx="350" cy="292" rx="22" ry="16" fill="#FFFFFF"/>
+              <ellipse cx="350" cy="286" rx="7" ry="5" fill="#2B2623"/>
+              <circle cx="332" cy="268" r="4.5" fill="#2B2623"/>
+              <circle cx="368" cy="268" r="4.5" fill="#2B2623"/>
+              <path d="M342 297 Q350 305 358 297" fill="none"/>
+            </g>
+
+            <!-- 2. MILO (Blue Bird - Center Right) -->
+            <g stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+              <!-- 3 tiny head feathers -->
+              <path id="rg-milo-f1" class="color-region" data-hint="#2B95D6" d="M472 248 Q465 225 478 230 Q482 240 480 248 Z" fill="#FFFFFF"/>
+              <path id="rg-milo-f2" class="color-region" data-hint="#2B95D6" d="M484 246 Q486 218 496 226 Q496 238 492 246 Z" fill="#FFFFFF"/>
+              <path id="rg-milo-f3" class="color-region" data-hint="#2B95D6" d="M495 250 Q506 228 511 238 Q505 247 498 252 Z" fill="#FFFFFF"/>
+              <!-- Tail -->
+              <polygon id="rg-milo-tail" class="color-region" data-hint="#2B95D6" points="525,310 562,292 556,326" fill="#FFFFFF"/>
+              <!-- Body -->
+              <ellipse id="rg-milo-body" class="color-region" data-hint="#2B95D6" cx="486" cy="306" rx="46" ry="52" fill="#FFFFFF"/>
+              <!-- Belly -->
+              <ellipse id="rg-milo-belly" class="color-region" data-hint="#FFF3BF" cx="480" cy="322" rx="28" ry="30" fill="#FFFFFF"/>
+              <!-- Wing -->
+              <path id="rg-milo-wing" class="color-region" data-hint="#74C0FC" d="M492 292 Q528 296 520 330 Q495 336 488 312 Z" fill="#FFFFFF"/>
+              <!-- Beak -->
+              <polygon id="rg-milo-beak" class="color-region" data-hint="#FFC300" points="452,286 432,294 452,302" fill="#FFFFFF"/>
+              <!-- Eye & legs -->
+              <circle cx="468" cy="280" r="4.5" fill="#2B2623"/>
+              <path d="M476 356 L476 376 M496 356 L496 376" fill="none" stroke="#F77F00" stroke-width="4"/>
+            </g>
+
+            <!-- 3. OLI (Orange Fox - Left) -->
+            <g stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Bushy tail + white tip -->
+              <path id="rg-oli-tail" class="color-region" data-hint="#F77F00" d="M126 420 Q60 415 58 355 Q88 350 112 378 Q128 395 135 415 Z" fill="#FFFFFF"/>
+              <path id="rg-oli-tip" class="color-region" data-hint="#FFFFFF" d="M58 355 Q88 350 96 368 Q75 378 62 372 Z" fill="#FFFFFF"/>
+              <!-- Ears -->
+              <polygon id="rg-oli-earl" class="color-region" data-hint="#F77F00" points="122,315 112,265 152,292" fill="#FFFFFF"/>
+              <polygon id="rg-oli-earr" class="color-region" data-hint="#F77F00" points="184,292 212,262 206,315" fill="#FFFFFF"/>
+              <!-- Body -->
+              <ellipse id="rg-oli-body" class="color-region" data-hint="#F77F00" cx="168" cy="410" rx="46" ry="52" fill="#FFFFFF"/>
+              <ellipse id="rg-oli-belly" class="color-region" data-hint="#FFF3BF" cx="168" cy="418" rx="25" ry="34" fill="#FFFFFF"/>
+              <!-- Head -->
+              <path id="rg-oli-head" class="color-region" data-hint="#F77F00" d="M114 335 Q114 288 168 288 Q222 288 222 335 Q204 374 168 378 Q132 374 114 335 Z" fill="#FFFFFF"/>
+              <!-- Cheek patch -->
+              <path id="rg-oli-cheek" class="color-region" data-hint="#FFF3BF" d="M120 342 Q148 350 168 376 Q135 372 120 342 Z M216 342 Q188 350 168 376 Q201 372 216 342 Z" fill="#FFFFFF"/>
+              <circle cx="150" cy="328" r="4.5" fill="#2B2623"/>
+              <circle cx="186" cy="328" r="4.5" fill="#2B2623"/>
+              <ellipse cx="168" cy="348" rx="7" ry="5" fill="#2B2623"/>
+              <path d="M158 356 Q168 364 178 356" fill="none"/>
+            </g>
+
+            <!-- 4. LULU (Yellow Duckling - Right) -->
+            <g stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Feet -->
+              <ellipse id="rg-lulu-ftl" class="color-region" data-hint="#F77F00" cx="628" cy="462" rx="18" ry="8" fill="#FFFFFF"/>
+              <ellipse id="rg-lulu-ftr" class="color-region" data-hint="#F77F00" cx="672" cy="462" rx="18" ry="8" fill="#FFFFFF"/>
+              <!-- Body -->
+              <ellipse id="rg-lulu-body" class="color-region" data-hint="#FFC300" cx="650" cy="410" rx="52" ry="48" fill="#FFFFFF"/>
+              <!-- Wing -->
+              <path id="rg-lulu-wing" class="color-region" data-hint="#FFE066" d="M674 396 Q708 398 702 428 Q678 434 668 412 Z" fill="#FFFFFF"/>
+              <!-- Fluffy tuft -->
+              <path id="rg-lulu-tuft" class="color-region" data-hint="#FFC300" d="M640 296 Q634 274 648 282 Q656 266 664 284 Q672 280 664 298 Z" fill="#FFFFFF"/>
+              <!-- Head -->
+              <circle id="rg-lulu-head" class="color-region" data-hint="#FFC300" cx="650" cy="336" r="42" fill="#FFFFFF"/>
+              <!-- Beak -->
+              <ellipse id="rg-lulu-beak" class="color-region" data-hint="#F77F00" cx="634" cy="348" rx="18" ry="10" fill="#FFFFFF"/>
+              <circle cx="636" cy="326" r="4.5" fill="#2B2623"/>
+              <circle cx="662" cy="326" r="4.5" fill="#2B2623"/>
+            </g>
+
+            <!-- 5. PINO (Green Frog - Front Center Right) -->
+            <g stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Hind legs -->
+              <ellipse id="rg-pino-legl" class="color-region" data-hint="#40B556" cx="468" cy="466" rx="22" ry="14" transform="rotate(-18 468 466)" fill="#FFFFFF"/>
+              <ellipse id="rg-pino-legr" class="color-region" data-hint="#40B556" cx="568" cy="466" rx="22" ry="14" transform="rotate(18 568 466)" fill="#FFFFFF"/>
+              <!-- Body -->
+              <ellipse id="rg-pino-body" class="color-region" data-hint="#40B556" cx="518" cy="442" rx="52" ry="44" fill="#FFFFFF"/>
+              <ellipse id="rg-pino-belly" class="color-region" data-hint="#B2F2BB" cx="518" cy="452" rx="34" ry="28" fill="#FFFFFF"/>
+              <!-- Big eye bumps -->
+              <circle id="rg-pino-eyel" class="color-region" data-hint="#40B556" cx="486" cy="390" r="19" fill="#FFFFFF"/>
+              <circle id="rg-pino-eyer" class="color-region" data-hint="#40B556" cx="550" cy="390" r="19" fill="#FFFFFF"/>
+              <circle cx="486" cy="390" r="7" fill="#2B2623"/>
+              <circle cx="550" cy="390" r="7" fill="#2B2623"/>
+              <circle cx="488" cy="388" r="2.2" fill="#FFFFFF"/>
+              <circle cx="552" cy="388" r="2.2" fill="#FFFFFF"/>
+              <!-- Wide smile -->
+              <path d="M484 422 Q518 446 552 422" fill="none"/>
+            </g>
+
+            <!-- 6. RUBI (Red Ladybug - Front Center Left) -->
+            <g stroke="#2B2623" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Antennae -->
+              <path d="M276 410 Q268 388 258 392" fill="none"/>
+              <path d="M300 410 Q308 388 318 392" fill="none"/>
+              <circle cx="258" cy="392" r="4" fill="#2B2623"/>
+              <circle cx="318" cy="392" r="4" fill="#2B2623"/>
+              <!-- Shell / Wings -->
+              <ellipse id="rg-rubi-shell" class="color-region" data-hint="#E63946" cx="288" cy="462" rx="48" ry="38" fill="#FFFFFF"/>
+              <line x1="288" y1="426" x2="288" y2="500" stroke="#2B2623" stroke-width="3.2"/>
+              <!-- 4 big distinct black spots -->
+              <circle cx="264" cy="452" r="9" fill="#2B2623"/>
+              <circle cx="268" cy="478" r="8" fill="#2B2623"/>
+              <circle cx="312" cy="452" r="9" fill="#2B2623"/>
+              <circle cx="308" cy="478" r="8" fill="#2B2623"/>
+              <!-- Head -->
+              <circle id="rg-rubi-head" class="color-region" data-hint="#FFC078" cx="288" cy="422" r="24" fill="#FFFFFF"/>
+              <circle cx="279" cy="418" r="3.8" fill="#2B2623"/>
+              <circle cx="297" cy="418" r="3.8" fill="#2B2623"/>
+              <path d="M279 428 Q288 436 297 428" fill="none"/>
+            </g>
+
+            <!-- FOREGROUND FLOWERS (4 cute flowers) -->
+            <g stroke="#2B2623" stroke-width="2.6" stroke-linejoin="round">
+              <!-- Flower 1 -->
+              <path d="M84 548 L84 510" fill="none" stroke="#2B2623" stroke-width="4"/>
+              <circle id="rg-fl1" class="color-region" data-hint="#F783AC" cx="84" cy="500" r="17" fill="#FFFFFF"/>
+              <circle id="rg-fl1c" class="color-region" data-hint="#FFC300" cx="84" cy="500" r="7" fill="#FFFFFF"/>
+              <!-- Flower 2 -->
+              <path d="M398 552 L398 514" fill="none" stroke="#2B2623" stroke-width="4"/>
+              <circle id="rg-fl2" class="color-region" data-hint="#B197FC" cx="398" cy="504" r="17" fill="#FFFFFF"/>
+              <circle id="rg-fl2c" class="color-region" data-hint="#FFC300" cx="398" cy="504" r="7" fill="#FFFFFF"/>
+              <!-- Flower 3 -->
+              <path d="M726 550 L726 512" fill="none" stroke="#2B2623" stroke-width="4"/>
+              <circle id="rg-fl3" class="color-region" data-hint="#F77F00" cx="726" cy="502" r="17" fill="#FFFFFF"/>
+              <circle id="rg-fl3c" class="color-region" data-hint="#FFF3BF" cx="726" cy="502" r="7" fill="#FFFFFF"/>
+              <!-- Flower 4 (Tiny clover) -->
+              <circle id="rg-clover1" class="color-region" data-hint="#40B556" cx="192" cy="524" r="10" fill="#FFFFFF"/>
+              <circle id="rg-clover2" class="color-region" data-hint="#40B556" cx="208" cy="524" r="10" fill="#FFFFFF"/>
+              <circle id="rg-clover3" class="color-region" data-hint="#40B556" cx="200" cy="511" r="10" fill="#FFFFFF"/>
+            </g>
+          </svg>
+
+          <!-- Freehand Drawing Canvas Overlay -->
+          <canvas id="drawCanvas" width="800" height="560" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+        </div>
+
+        <!-- Bottom Artist Name & Save PNG Bar -->
+        <div class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <label for="artistNameInput" id="lblArtistName" class="font-display font-bold text-sm text-[#4A423A] whitespace-nowrap">Ime umetnika:</label>
+            <input id="artistNameInput" type="text" maxlength="28" placeholder="npr. Ana" class="w-full sm:w-56 min-h-[44px] px-3.5 rounded-2xl border-2 border-[#E5DEC9] focus:border-[#FFC300] outline-none font-bold text-[#2B2623] bg-[#FFFDF5]"/>
+          </div>
+          <button id="btnSavePng" type="button" class="btn-bouncy w-full sm:w-auto min-h-[50px] px-6 rounded-2xl bg-gradient-to-b from-[#4DABF7] to-[#1C7ED6] text-white font-display font-bold text-base border-3 border-white shadow-toy-sm flex items-center justify-center gap-2">
+            <span>💾</span>
+            <span id="btnSavePngText">Shrani sliko (PNG)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== STORY EVENT MODAL ==================== -->
+  <div id="storyModal" class="hidden fixed inset-0 z-50 bg-[#2B2623]/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="animate-pop w-full max-w-lg bg-[#FFFDF5] rounded-[2rem] border-4 border-[#FFE29A] shadow-toy p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="storyBadge" class="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-display font-bold text-xl border-2 border-white shadow-sm shrink-0">1</div>
+          <div>
+            <div id="storyKicker" class="text-xs font-extrabold uppercase tracking-wide text-[#8C6D1F]">Zgodbica #1</div>
+            <h3 id="storyTitle" class="font-display font-bold text-xl sm:text-2xl text-[#2B2623] leading-tight">Mavrični krog</h3>
+          </div>
+        </div>
+        <span id="storyStarState" class="text-2xl">☆</span>
+      </div>
+
+      <p id="storyText" class="text-base sm:text-lg font-bold text-[#4A423A] leading-relaxed"></p>
+
+      <!-- Interactive Mini-Activity Area -->
+      <div id="storyActivityBox" class="rounded-3xl bg-[#F6FAEE] border-3 border-[#CFEBC2] p-4 text-center space-y-3"></div>
+
+      <div id="storyFeedback" class="min-h-[24px] text-center font-display font-bold text-base text-[#2F9E44]"></div>
+
+      <button id="btnStoryContinue" type="button" class="btn-bouncy w-full min-h-[54px] rounded-2xl bg-gradient-to-b from-[#51CF66] to-[#2F9E44] text-white font-display font-bold text-xl border-3 border-white shadow-toy-sm">
+        <span id="btnStoryContinueText">Nadaljuj</span> →
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== VICTORY OVERLAY ==================== -->
+  <div id="victoryModal" class="hidden fixed inset-0 z-50 bg-[#2B2623]/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-pop w-full max-w-md bg-[#FFFDF5] rounded-[2rem] border-4 border-[#FFD43B] shadow-toy p-6 text-center space-y-4">
+      <div class="text-5xl">🎉🌈⭐</div>
+      <h2 id="victoryTitle" class="font-display font-bold text-2xl sm:text-3xl text-[#2B2623]">Čestitke!</h2>
+      <p id="victoryText" class="text-base font-bold text-[#4A423A]">Prispeli ste pod rdečo odejico na Mavričnem travniku!</p>
+      <div id="victoryStats" class="flex flex-wrap items-center justify-center gap-2 py-2"></div>
+      <button id="btnOpenReward" type="button" class="btn-bouncy w-full min-h-[58px] rounded-3xl bg-gradient-to-b from-[#FFC300] to-[#F77F00] text-white font-display font-bold text-xl border-4 border-white shadow-toy">
+        🖍️ <span id="btnOpenRewardText">Odpri nagradno pobarvanko!</span>
+      </button>
+      <button id="btnPlayAgain" type="button" class="btn-bouncy w-full min-h-[48px] rounded-2xl bg-[#F3EFE6] hover:bg-[#E8E2D4] font-display font-bold text-base text-[#4A423A]">
+        ↺ <span id="btnPlayAgainText">Igraj znova</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== ZAKLEP (brezplačni preizkus) ==================== -->
+  <div id="lockModal" class="hidden fixed inset-0 z-50 bg-[#2B2623]/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-pop w-full max-w-md bg-[#FFFDF5] rounded-[2rem] border-4 border-[#FFC078] shadow-toy p-6 text-center space-y-4">
+      <div class="text-5xl">🔒🌈</div>
+      <h2 id="lockTitle" class="font-display font-bold text-2xl text-[#2B2623]">Konec brezplačnega dela</h2>
+      <p id="lockText" class="text-base font-bold text-[#4A423A]">Prvo vrsto travnika si prehodil zastonj. Odkleni celotno zbirko in nadaljuj pot do rdeče odejice!</p>
+      <a id="lockGo" href="index.html#odkleni" class="btn-bouncy w-full min-h-[58px] rounded-3xl bg-gradient-to-b from-[#51CF66] to-[#2F9E44] text-white font-display font-bold text-xl border-4 border-white shadow-toy flex items-center justify-center gap-2">🔓 <span id="lockGoText">Odkleni zbirko</span></a>
+      <button id="lockClose" type="button" class="btn-bouncy w-full min-h-[48px] rounded-2xl bg-[#F3EFE6] font-display font-bold text-base text-[#4A423A]">↺ <span id="lockAgain">Igraj znova od začetka</span></button>
+    </div>
+  </div>
+
+  <!-- Subtle Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] px-5 py-3 rounded-2xl bg-[#2B2623] text-white font-display font-bold text-sm shadow-lg"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    (() => {
+      // ================== 1. AUDIO ENGINE (Web Audio API) ==================
+      let audioCtx = null;
+      let isMuted = false;
+
+      function ensureAudio() {
+        if (isMuted) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration = 0.16, type = 'sine', vol = 0.12, delay = 0) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const t = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + duration + 0.02);
+      }
+
+      const sfx = {
+        pop() { playTone(520, 0.09, 'sine', 0.1); playTone(740, 0.08, 'sine', 0.08, 0.04); },
+        hop() { playTone(380, 0.08, 'triangle', 0.1); playTone(540, 0.1, 'sine', 0.09, 0.05); },
+        roll() {
+          [260, 310, 290, 360, 330].forEach((f, i) => playTone(f, 0.07, 'triangle', 0.08, i * 0.09));
+        },
+        star() {
+          [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.22, 'sine', 0.11, i * 0.08));
+        },
+        drum() {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(150, t);
+          osc.frequency.exponentialRampToValueAtTime(52, t + 0.18);
+          g.gain.setValueAtTime(0.28, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.24);
+        },
+        whistle() {
+          [660, 784, 880, 988].forEach((f, i) => playTone(f, 0.16, 'sine', 0.1, i * 0.1));
+        },
+        bell() {
+          playTone(1318, 0.55, 'sine', 0.12);
+          playTone(1976, 0.35, 'triangle', 0.06);
+        },
+        victory() {
+          [523, 659, 784, 1046, 784, 1046].forEach((f, i) => playTone(f, i === 5 ? 0.55 : 0.2, 'triangle', 0.13, i * 0.13));
+        }
+      };
+
+      // ================== 2. CHARACTERS (6 PERMANENT) ==================
+      const CHARACTERS = [
+        { id: 'rubi',  name: 'Rubi',  color: '#E63946', colorName: { sl: 'Rdeča', en: 'Red', de: 'Rot' },    desc: { sl: 'Pikapolonica', en: 'Ladybug', de: 'Marienkäfer' }, icon: '●' },
+        { id: 'oli',   name: 'Oli',   color: '#F77F00', colorName: { sl: 'Oranžna', en: 'Orange', de: 'Orange' }, desc: { sl: 'Lisiček', en: 'Little Fox', de: 'Kleiner Fuchs' }, icon: '▲' },
+        { id: 'lulu',  name: 'Lulu',  color: '#FFC300', colorName: { sl: 'Rumena', en: 'Yellow', de: 'Gelb' },   desc: { sl: 'Račka', en: 'Duckling', de: 'Entchen' }, icon: '★' },
+        { id: 'pino',  name: 'Pino',  color: '#40B556', colorName: { sl: 'Zelena', en: 'Green', de: 'Grün' },    desc: { sl: 'Žabec', en: 'Frog', de: 'Frosch' }, icon: '◆' },
+        { id: 'milo',  name: 'Milo',  color: '#2B95D6', colorName: { sl: 'Modra', en: 'Blue', de: 'Blau' },      desc: { sl: 'Ptiček', en: 'Blue Bird', de: 'Vögelchen' }, icon: '♥' },
+        { id: 'bruno', name: 'Bruno', color: '#8D5524', colorName: { sl: 'Rjava', en: 'Brown', de: 'Braun' },    desc: { sl: 'Medvedek', en: 'Bear', de: 'Bärchen' }, icon: '■' }
+      ];
+
+      // Cute inline SVG avatars for each of the 6 characters
+      function getAvatarSVG(id, size = 48) {
+        const map = {
+          rubi: `<svg viewBox="0 0 64 64" width="${size}" height="${size}">
+            <path d="M23 18 Q18 8 12 10" fill="none" stroke="#2B2623" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M41 18 Q46 8 52 10" fill="none" stroke="#2B2623" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="12" cy="10" r="3" fill="#2B2623"/><circle cx="52" cy="10" r="3" fill="#2B2623"/>
+            <circle cx="32" cy="36" r="22" fill="#E63946" stroke="#2B2623" stroke-width="3"/>
+            <line x1="32" y1="22" x2="32" y2="58" stroke="#2B2623" stroke-width="2.5"/>
+            <circle cx="20" cy="34" r="4.5" fill="#2B2623"/><circle cx="22" cy="46" r="4" fill="#2B2623"/>
+            <circle cx="44" cy="34" r="4.5" fill="#2B2623"/><circle cx="42" cy="46" r="4" fill="#2B2623"/>
+            <circle cx="32" cy="21" r="11" fill="#FFC078" stroke="#2B2623" stroke-width="2.6"/>
+            <circle cx="28" cy="19" r="2" fill="#2B2623"/><circle cx="36" cy="19" r="2" fill="#2B2623"/>
+            <path d="M28 24 Q32 28 36 24" fill="none" stroke="#2B2623" stroke-width="2" stroke-linecap="round"/>
+          </svg>`,
+          oli: `<svg viewBox="0 0 64 64" width="${size}" height="${size}">
+            <polygon points="12,28 8,8 26,20" fill="#F77F00" stroke="#2B2623" stroke-width="2.6" stroke-linejoin="round"/>
+            <polygon points="52,28 56,8 38,20" fill="#F77F00" stroke="#2B2623" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M12 34 Q12 18 32 18 Q52 18 52 34 Q44 52 32 54 Q20 52 12 34 Z" fill="#F77F00" stroke="#2B2623" stroke-width="2.8"/>
+            <path d="M14 36 Q24 40 32 53 Q20 50 14 36 Z M50 36 Q40 40 32 53 Q44 50 50 36 Z" fill="#FFF3BF"/>
+            <circle cx="24" cy="32" r="2.6" fill="#2B2623"/><circle cx="40" cy="32" r="2.6" fill="#2B2623"/>
+            <ellipse cx="32" cy="40" rx="4.2" ry="3" fill="#2B2623"/>
+            <path d="M27 45 Q32 49 37 45" fill="none" stroke="#2B2623" stroke-width="2" stroke-linecap="round"/>
+          </svg>`,
+          lulu: `<svg viewBox="0 0 64 64" width="${size}" height="${size}">
+            <path d="M27 15 Q24 6 31 10 Q35 4 38 12 Q42 10 38 16 Z" fill="#FFC300" stroke="#2B2623" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="32" cy="35" r="21" fill="#FFC300" stroke="#2B2623" stroke-width="2.8"/>
+            <circle cx="24" cy="31" r="2.8" fill="#2B2623"/><circle cx="40" cy="31" r="2.8" fill="#2B2623"/>
+            <ellipse cx="32" cy="41" rx="9" ry="5.5" fill="#F77F00" stroke="#2B2623" stroke-width="2.4"/>
+          </svg>`,
+          pino: `<svg viewBox="0 0 64 64" width="${size}" height="${size}">
+            <circle cx="20" cy="20" r="10" fill="#40B556" stroke="#2B2623" stroke-width="2.6"/>
+            <circle cx="44" cy="20" r="10" fill="#40B556" stroke="#2B2623" stroke-width="2.6"/>
+            <circle cx="20" cy="20" r="4" fill="#2B2623"/><circle cx="44" cy="20" r="4" fill="#2B2623"/>
+            <ellipse cx="32" cy="38" rx="23" ry="19" fill="#40B556" stroke="#2B2623" stroke-width="2.8"/>
+            <ellipse cx="32" cy="43" rx="14" ry="10" fill="#B2F2BB"/>
+            <path d="M18 38 Q32 50 46 38" fill="none" stroke="#2B2623" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`,
+          milo: `<svg viewBox="0 0 64 64" width="${size}" height="${size}">
+            <path d="M26 17 Q22 7 30 11 Q34 5 37 12 Q42 9 39 18 Z" fill="#2B95D6" stroke="#2B2623" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="32" cy="36" r="20" fill="#2B95D6" stroke="#2B2623" stroke-width="2.8"/>
+            <ellipse cx="32" cy="42" rx="12" ry="10" fill="#FFF3BF"/>
+            <circle cx="25" cy="32" r="2.7" fill="#2B2623"/><circle cx="39" cy="32" r="2.7" fill="#2B2623"/>
+            <polygon points="27,37 37,37 32,44" fill="#FFC300" stroke="#2B2623" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>`,
+          bruno: `<svg viewBox="0 0 64 64" width="${size}" height="${size}">
+            <circle cx="16" cy="18" r="9" fill="#8D5524" stroke="#2B2623" stroke-width="2.6"/>
+            <circle cx="48" cy="18" r="9" fill="#8D5524" stroke="#2B2623" stroke-width="2.6"/>
+            <circle cx="16" cy="18" r="4" fill="#FFC078"/><circle cx="48" cy="18" r="4" fill="#FFC078"/>
+            <ellipse cx="32" cy="36" rx="22" ry="20" fill="#8D5524" stroke="#2B2623" stroke-width="2.8"/>
+            <ellipse cx="32" cy="41" rx="11" ry="8" fill="#FFF3BF"/>
+            <ellipse cx="32" cy="38" rx="4" ry="2.8" fill="#2B2623"/>
+            <circle cx="24" cy="30" r="2.6" fill="#2B2623"/><circle cx="40" cy="30" r="2.6" fill="#2B2623"/>
+            <path d="M27 43 Q32 47 37 43" fill="none" stroke="#2B2623" stroke-width="2" stroke-linecap="round"/>
+          </svg>`
+        };
+        return map[id] || '';
+      }
+
+      // ================== 3. TRANSLATIONS (SL / EN / DE) ==================
+      const I18N = {
+        sl: {
+          hdrTitle: 'Mavrični prijatelji',
+          hdrSubtitle: 'Pot skozi Mavrični travnik',
+          navColoring: 'Pobarvanka',
+          backApp: 'Zgodbice',
+          lockTitle: 'Konec brezplačnega dela', lockText: 'Prvo vrsto travnika si prehodil zastonj. Odkleni celotno zbirko in nadaljuj pot do rdeče odejice!', lockGo: 'Odkleni zbirko', lockAgain: 'Igraj znova od začetka',
+          setupTitle: 'Pot skozi Mavrični travnik',
+          setupDesc: 'Zberi prijatelje, zavrti barvno kocko in odkrij vseh 10 zgodbic!',
+          lblPlayerCount: '1. Koliko prijateljev igra?',
+          lblPickChars: '2. Izberi like za igralce',
+          playerLabel: 'Igralec',
+          startGame: 'Začnimo igro!',
+          turnNow: 'Na vrsti je:',
+          rollDie: 'Vrzi kocko!',
+          progress: 'Napredek na travniku',
+          newGame: 'Nova igra',
+          fieldWord: 'Polje',
+          goalWord: 'CILJ',
+          startWord: 'START',
+          gameHint: 'Dotakni se polja z zvezdico (📖), da znova prebereš zgodbico!',
+          straightToGoal: 'Hurah! Naravnost do cilja!',
+          storyKicker: 'Zgodbica',
+          btnContinue: 'Nadaljuj',
+          victoryTitle: 'Čestitke!',
+          victoryText: 'Prispeli ste pod rdečo odejico na Mavričnem travniku!',
+          openReward: 'Odpri nagradno pobarvanko!',
+          playAgain: 'Igraj znova',
+          colorPageTitle: 'Mavrični krog na travniku',
+          colorPageSubtitle: 'Tapni delček slike ali uporabi barvico, da oživiš vse prijatelje!',
+          coloredCount: 'Obarvanih delov:',
+          backToGame: 'Nazaj na igro',
+          modeFill: 'Kanta (Tapni)',
+          modeBrush: 'Barvica (Riši)',
+          colorKey: 'Barvni ključ',
+          magicHint: 'Čarobni namig',
+          undo: 'Razveljavi',
+          clear: 'Počisti',
+          artistName: 'Ime umetnika:',
+          savePng: 'Shrani sliko (PNG)',
+          celebrateBanner: '🎉 Čudovita umetnina! Vsi Mavrični prijatelji sijejo!',
+          clearedToast: 'Pobarvanka je pripravljena za nove barve!',
+          savedToast: 'Slika je shranjena!'
+        },
+        en: {
+          hdrTitle: 'Rainbow Friends',
+          hdrSubtitle: 'Path Through the Rainbow Meadow',
+          navColoring: 'Coloring',
+          backApp: 'Stories',
+          lockTitle: 'End of the free part', lockText: 'You crossed the first row of the meadow for free. Unlock the full collection to continue to the red blanket!', lockGo: 'Unlock collection', lockAgain: 'Play again from the start',
+          setupTitle: 'Path Through the Rainbow Meadow',
+          setupDesc: 'Gather your friends, roll the color die, and discover all 10 stories!',
+          lblPlayerCount: '1. How many friends are playing?',
+          lblPickChars: '2. Choose characters for players',
+          playerLabel: 'Player',
+          startGame: 'Start Game!',
+          turnNow: 'Now playing:',
+          rollDie: 'Roll Die!',
+          progress: 'Meadow Progress',
+          newGame: 'New Game',
+          fieldWord: 'Field',
+          goalWord: 'GOAL',
+          startWord: 'START',
+          gameHint: 'Tap any star story field (📖) anytime to revisit a story!',
+          straightToGoal: 'Hooray! Straight to the goal!',
+          storyKicker: 'Story',
+          btnContinue: 'Continue',
+          victoryTitle: 'Congratulations!',
+          victoryText: 'You arrived under the cozy red blanket in the Rainbow Meadow!',
+          openReward: 'Open Reward Coloring Page!',
+          playAgain: 'Play Again',
+          colorPageTitle: 'Rainbow Circle on the Meadow',
+          colorPageSubtitle: 'Tap any area or use the crayon brush to bring all friends to life!',
+          coloredCount: 'Colored parts:',
+          backToGame: 'Back to Game',
+          modeFill: 'Bucket (Tap)',
+          modeBrush: 'Crayon (Draw)',
+          colorKey: 'Color Key',
+          magicHint: 'Magic Hint',
+          undo: 'Undo',
+          clear: 'Clear',
+          artistName: 'Artist name:',
+          savePng: 'Save Image (PNG)',
+          celebrateBanner: '🎉 Wonderful artwork! All Rainbow Friends are shining!',
+          clearedToast: 'Coloring page is ready for new colors!',
+          savedToast: 'Image saved!'
+        },
+        de: {
+          hdrTitle: 'Regenbogenfreunde',
+          hdrSubtitle: 'Weg durch die Regenbogenwiese',
+          navColoring: 'Ausmalbild',
+          backApp: 'Geschichten',
+          lockTitle: 'Ende des Gratis-Teils', lockText: 'Die erste Reihe der Wiese war gratis. Schalte die ganze Sammlung frei und spiele weiter bis zur roten Decke!', lockGo: 'Sammlung freischalten', lockAgain: 'Von vorn spielen',
+          setupTitle: 'Weg durch die Regenbogenwiese',
+          setupDesc: 'Sammle deine Freunde, würfle Farben und entdecke alle 10 Geschichten!',
+          lblPlayerCount: '1. Wie viele Freunde spielen?',
+          lblPickChars: '2. Wähle die Figuren',
+          playerLabel: 'Spieler',
+          startGame: 'Spiel starten!',
+          turnNow: 'Dran ist:',
+          rollDie: 'Würfeln!',
+          progress: 'Fortschritt auf der Wiese',
+          newGame: 'Neues Spiel',
+          fieldWord: 'Feld',
+          goalWord: 'ZIEL',
+          startWord: 'START',
+          gameHint: 'Tippe auf ein Sternfeld (📖), um die Geschichte noch einmal zu sehen!',
+          straightToGoal: 'Hurra! Direkt ins Ziel!',
+          storyKicker: 'Geschichte',
+          btnContinue: 'Weiter',
+          victoryTitle: 'Glückwunsch!',
+          victoryText: 'Ihr seid unter der warmen roten Decke auf der Wiese angekommen!',
+          openReward: 'Belohnungs-Ausmalbild öffnen!',
+          playAgain: 'Nochmal spielen',
+          colorPageTitle: 'Regenbogenkreis auf der Wiese',
+          colorPageSubtitle: 'Tippe eine Fläche an oder male mit dem Stift, um alle zu bemalen!',
+          coloredCount: 'Ausgemalt:',
+          backToGame: 'Zurück zum Spiel',
+          modeFill: 'Füllen (Tippen)',
+          modeBrush: 'Stift (Malen)',
+          colorKey: 'Farbschlüssel',
+          magicHint: 'Zauber-Tipp',
+          undo: 'Rückgängig',
+          clear: 'Löschen',
+          artistName: 'Künstlername:',
+          savePng: 'Bild speichern (PNG)',
+          celebrateBanner: '🎉 Wunderbares Kunstwerk! Alle Freunde strahlen!',
+          clearedToast: 'Das Ausmalbild ist bereit für neue Farben!',
+          savedToast: 'Bild gespeichert!'
+        }
+      };
+
+      // 10 Story Events mapped to specific fields
+      const STORIES = {
+        2: {
+          num: 1, color: '#E63946',
+          title: { sl: 'Mavrični krog na travniku', en: 'Rainbow Circle on the Meadow', de: 'Regenbogenkreis auf der Wiese' },
+          text: {
+            sl: 'Vseh 6 prijateljev se je postavilo v krog. Vsak sije v svoji barvi! Dotakni se svojega najljubšega barvnega srčka.',
+            en: 'All 6 friends stood in a circle, each shining in their own color! Tap your favorite colored heart.',
+            de: 'Alle 6 Freunde standen im Kreis, jeder in seiner Farbe! Tippe auf dein Lieblingsherz.'
+          },
+          doneMsg: { sl: 'Čudovito! Vsaka barva je posebna! ⭐', en: 'Wonderful! Every color is special! ⭐', de: 'Wunderbar! Jede Farbe ist besonders! ⭐' },
+          type: 'hearts'
+        },
+        4: {
+          num: 2, color: '#F77F00',
+          title: { sl: 'Modra kapa in trije želodi', en: 'Blue Cap and Three Acorns', de: 'Blaue Mütze und drei Eicheln' },
+          text: {
+            sl: 'Oli je našel 3 rdeče želode za Bruna. Preštej jih tako, da se dotakneš vseh treh!',
+            en: 'Oli found 3 red acorns to share with Bruno. Tap all three to count them!',
+            de: 'Oli hat 3 rote Eicheln für Bruno gefunden. Tippe alle drei an!'
+          },
+          doneMsg: { sl: '1, 2, 3! Deljenje je lepo! ⭐', en: '1, 2, 3! Sharing is caring! ⭐', de: '1, 2, 3! Teilen ist schön! ⭐' },
+          type: 'acorns'
+        },
+        6: {
+          num: 3, color: '#40B556',
+          title: { sl: 'Pino in velik skok čez potok', en: 'Pino and the Big Brook Jump', de: 'Pino und der Sprung über den Bach' },
+          text: {
+            sl: 'Pomagaj Pinu korak za korakom čez potok! Tapni oba gladka rumena kamna.',
+            en: 'Help Pino hop safely across the brook! Tap both smooth yellow stones.',
+            de: 'Hilf Pino über den Bach! Tippe beide gelben Steine an.'
+          },
+          doneMsg: { sl: 'Hop, hop! Pino je uspel! ⭐', en: 'Hop, hop! Pino made it! ⭐', de: 'Hopp, hopp! Pino hat es geschafft! ⭐' },
+          type: 'stones'
+        },
+        9: {
+          num: 4, color: '#E63946',
+          title: { sl: 'Kdo je pojedel rdeče jagode?', en: 'Who Ate the Red Strawberries?', de: 'Wer aß die roten Erdbeeren?' },
+          text: {
+            sl: 'Oli je iskreno rekel »Oprosti!«. Zdaj tapni 3 rdeče jagode, da ju vrneš v Lulujino rumeno košaro.',
+            en: 'Oli honestly said "Sorry!". Now tap 3 red strawberries to put them into Lulu’s basket.',
+            de: 'Oli sagte ehrlich „Entschuldigung!“. Tippe 3 Erdbeeren für Lulus Korb an.'
+          },
+          doneMsg: { sl: 'Oprosti in hvala! Prijatelja sta vesela! ⭐', en: 'Sorry and thank you! Friends are happy! ⭐', de: 'Entschuldigung und Danke! ⭐' },
+          type: 'berries'
+        },
+        11: {
+          num: 5, color: '#2B95D6',
+          title: { sl: 'Lulujina pospravljena hiška', en: 'Lulu’s Tidy House', de: 'Lulus aufgeräumtes Häuschen' },
+          text: {
+            sl: 'Kje je Lulujina modra žoga? Tapni rdečo škatlo za igrače!',
+            en: 'Where is Lulu’s blue ball? Tap the red toy box to find it!',
+            de: 'Wo ist Lulus blauer Ball? Tippe auf die rote Spielzeugkiste!'
+          },
+          doneMsg: { sl: 'Našla si modro žogo! ⭐', en: 'You found the blue ball! ⭐', de: 'Du hast den blauen Ball gefunden! ⭐' },
+          type: 'box'
+        },
+        14: {
+          num: 6, color: '#FFC300',
+          title: { sl: 'Tihi gozdni koncert', en: 'The Quiet Forest Concert', de: 'Das leise Waldkonzert' },
+          text: {
+            sl: 'Zaigraj svoj nežen gozdni koncert! Tapni rumen boben, zeleno piščalko ali rdeč zvonec.',
+            en: 'Play your gentle forest concert! Tap the yellow drum, green whistle, or red bell.',
+            de: 'Spiele dein leises Konzert! Tippe Trommel, Pfeife oder Glocke an.'
+          },
+          doneMsg: { sl: 'Krasna melodija! Hvala, ker poslušaš! ⭐', en: 'Lovely melody! Thanks for listening! ⭐', de: 'Schöne Melodie! ⭐' },
+          type: 'concert'
+        },
+        16: {
+          num: 7, color: '#8D5524',
+          title: { sl: 'Deževno popoldne v brlogu', en: 'Rainy Afternoon in the Den', de: 'Regennachmittag in der Höhle' },
+          text: {
+            sl: 'Zunaj dežuje! Prižgi rumeno svetilko in poišči smešno senco zajčka na odeji.',
+            en: 'It’s raining outside! Turn on the yellow flashlight to reveal the bunny shadow.',
+            de: 'Draußen regnet es! Schalte die gelbe Taschenlampe ein!'
+          },
+          doneMsg: { sl: 'Hihi, zajček na steni! ⭐', en: 'Hehe, a cute bunny shadow! ⭐', de: 'Hihi, ein lustiges Häschen! ⭐' },
+          type: 'flashlight'
+        },
+        18: {
+          num: 8, color: '#40B556',
+          title: { sl: 'Seme, ki ni zraslo takoj', en: 'The Seed That Took Its Time', de: 'Der Samen, der Zeit brauchte' },
+          text: {
+            sl: 'Tapni zeleno zalivalko 3-krat (kap, kap, kap!), da zraste visoka rumena sončnica!',
+            en: 'Tap the green watering can 3 times to watch a tall yellow sunflower grow!',
+            de: 'Tippe die grüne Gießkanne 3-mal an, damit die Sonnenblume wächst!'
+          },
+          doneMsg: { sl: 'Zrasla je čudovita sončnica! ⭐', en: 'A lovely sunflower grew! ⭐', de: 'Eine schöne Sonnenblume wuchs! ⭐' },
+          type: 'seed'
+        },
+        20: {
+          num: 9, color: '#2B95D6',
+          title: { sl: 'Hvala, pridna soseda', en: 'Thank You, Kind Neighbor', de: 'Danke, liebe Nachbarin' },
+          text: {
+            sl: 'Tapni rdečo rožo, da jo podariš Milu na modri klopi ob kozarcu medu.',
+            en: 'Tap the red flower to give it to Milo on the blue bench beside the honey jar.',
+            de: 'Tippe auf die rote Blume, um sie Milo auf der blauen Bank zu schenken.'
+          },
+          doneMsg: { sl: 'Prosim in hvala grejeta srce! ⭐', en: 'Please and thank you warm the heart! ⭐', de: 'Bitte und Danke wärmen das Herz! ⭐' },
+          type: 'flower'
+        },
+        22: {
+          num: 10, color: '#1C7ED6',
+          title: { sl: 'Lahko noč, Mavrični travnik', en: 'Good Night, Rainbow Meadow', de: 'Gute Nacht, Regenbogenwiese' },
+          text: {
+            sl: 'Dan se končuje. Tapni 3 rumene zvezde na modrem nebu za sladke sanje!',
+            en: 'Day is ending. Tap all 3 yellow stars in the blue sky for sweet dreams!',
+            de: 'Der Tag geht zu Ende. Tippe alle 3 gelben Sterne an!'
+          },
+          doneMsg: { sl: 'Lahko noč, sladke sanje! ⭐', en: 'Good night, sweet dreams! ⭐', de: 'Gute Nacht, süße Träume! ⭐' },
+          type: 'stars'
+        }
+      };
+
+      // Palette for the coloring page (6 exact character colors first)
+      const PALETTE = [
+        { hex: '#E63946', name: 'Rubi' },
+        { hex: '#F77F00', name: 'Oli' },
+        { hex: '#FFC300', name: 'Lulu' },
+        { hex: '#40B556', name: 'Pino' },
+        { hex: '#2B95D6', name: 'Milo' },
+        { hex: '#8D5524', name: 'Bruno' },
+        { hex: '#74C0FC', name: 'Sky' },
+        { hex: '#8CE99A', name: 'Leaf' },
+        { hex: '#F783AC', name: 'Pink' },
+        { hex: '#B197FC', name: 'Purple' },
+        { hex: '#FFF3BF', name: 'Cream' },
+        { hex: '#FFC078', name: 'Peach' },
+        { hex: '#CED4DA', name: 'Grey' },
+        { hex: '#FFFFFF', name: 'White' }
+      ];
+
+      // ================== ZAKLEP ==================
+      const FREE_DO_POLJA = 6;
+      function jeOdklenjeno() { try { const a = JSON.parse(localStorage.getItem('mp_aktivacija') || 'null'); return !!(a && a.ok); } catch (e) { return false; } }
+
+      // ================== 4. APP STATE ==================
+      let state = {
+        lang: 'sl',
+        view: 'setup', // 'setup' | 'game' | 'coloring'
+        playerCount: 2,
+        activeSlot: 0,
+        selectedChars: ['rubi', 'oli', 'lulu', 'pino'],
+        players: [], // { charId, pos, finished }
+        currentPlayerIdx: 0,
+        isRolling: false,
+        collectedStars: new Set(),
+        activeStoryField: null
+      };
+
+      // Build 24 board fields repeating the 6 colors evenly
+      const BOARD_FIELDS = Array.from({ length: 24 }, (_, idx) => {
+        const num = idx + 1;
+        const char = CHARACTERS[idx % 6];
+        return {
+          num,
+          colorIdx: idx % 6,
+          color: char.color,
+          icon: char.icon,
+          story: STORIES[num] || null
+        };
+      });
+
+      // Die rotation orientations for each face index (0..5)
+      const DIE_ROTATIONS = [
+        'rotateX(0deg) rotateY(0deg)',     // 0 front (Red)
+        'rotateX(0deg) rotateY(-90deg)',   // 1 right (Orange)
+        'rotateX(0deg) rotateY(-180deg)',  // 2 back (Yellow)
+        'rotateX(0deg) rotateY(90deg)',    // 3 left (Green)
+        'rotateX(-90deg) rotateY(0deg)',   // 4 top (Blue)
+        'rotateX(90deg) rotateY(0deg)'     // 5 bottom (Brown)
+      ];
+
+      // ================== 5. DOM REFERENCES ==================
+      const $ = (id) => document.getElementById(id);
+
+      // ================== 6. TRANSLATION RENDER ==================
+      function applyLang() {
+        const t = I18N[state.lang];
+        document.documentElement.lang = state.lang;
+        $('hdrTitle').textContent = t.hdrTitle;
+        $('hdrSubtitle').textContent = t.hdrSubtitle;
+        $('btnNavColoringText').textContent = t.navColoring;
+        $('btnBackAppText').textContent = t.backApp;
+        $('lockTitle').textContent = t.lockTitle; $('lockText').textContent = t.lockText; $('lockGoText').textContent = t.lockGo; $('lockAgain').textContent = t.lockAgain;
+        $('setupTitle').textContent = t.setupTitle;
+        $('setupDesc').textContent = t.setupDesc;
+        $('lblPlayerCount').textContent = t.lblPlayerCount;
+        $('lblPickChars').textContent = t.lblPickChars;
+        $('btnStartGameText').textContent = t.startGame;
+        $('lblTurnNow').textContent = t.turnNow;
+        $('btnRollDieText').textContent = t.rollDie;
+        $('lblProgress').textContent = t.progress;
+        $('btnNewGameTopText').textContent = t.newGame;
+        $('gameHintText').textContent = t.gameHint;
+        $('btnStoryContinueText').textContent = t.btnContinue;
+        $('victoryTitle').textContent = t.victoryTitle;
+        $('victoryText').textContent = t.victoryText;
+        $('btnOpenRewardText').textContent = t.openReward;
+        $('btnPlayAgainText').textContent = t.playAgain;
+        $('colorPageTitle').textContent = t.colorPageTitle;
+        $('colorPageSubtitle').textContent = t.colorPageSubtitle;
+        $('btnBackToGameText').textContent = t.backToGame;
+        $('lblModeFill').textContent = t.modeFill;
+        $('lblModeBrush').textContent = t.modeBrush;
+        $('lblColorKey').textContent = t.colorKey;
+        $('lblMagicHint').textContent = t.magicHint;
+        $('lblUndo').textContent = t.undo;
+        $('lblClear').textContent = t.clear;
+        $('lblArtistName').textContent = t.artistName;
+        $('btnSavePngText').textContent = t.savePng;
+        $('coloringCelebrateBanner').textContent = t.celebrateBanner;
+
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+          const active = btn.dataset.lang === state.lang;
+          btn.className = `lang-btn min-w-[36px] min-h-[34px] rounded-xl font-display font-bold text-xs px-2 transition ${
+            active ? 'bg-[#FFC300] text-[#2B2623] shadow-sm' : 'text-[#6C6051] hover:bg-white/60'
+          }`;
+        });
+
+        renderSetup();
+        if (state.view === 'game') {
+          renderBoard();
+          renderPlayersProgress();
+          renderTurnBanner();
+        }
+        renderColorKey();
+        updateColoringProgress();
+      }
+
+      // ================== 7. VIEW SWITCHING ==================
+      function showView(view) {
+        state.view = view;
+        $('viewSetup').classList.toggle('hidden', view !== 'setup');
+        $('viewGame').classList.toggle('hidden', view !== 'game');
+        $('viewColoring').classList.toggle('hidden', view !== 'coloring');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (view === 'game') {
+          renderBoard();
+          renderPlayersProgress();
+          renderTurnBanner();
+        }
+        if (view === 'coloring') {
+          updateColoringProgress();
+        }
+      }
+
+      // ================== 8. SETUP SCREEN LOGIC ==================
+      function renderSetup() {
+        const t = I18N[state.lang];
+        // Player count buttons
+        document.querySelectorAll('.count-btn').forEach(btn => {
+          const cnt = Number(btn.dataset.count);
+          const active = cnt === state.playerCount;
+          btn.className = `btn-bouncy count-btn min-w-[56px] min-h-[52px] rounded-2xl border-2 font-display font-bold text-xl ${
+            active
+              ? 'bg-[#FFC300] border-[#E67700] text-[#2B2623] shadow-toy-sm'
+              : 'bg-white border-[#E5DEC9] text-[#6C6051] hover:bg-[#FFF9DB]'
+          }`;
+        });
+
+        if (state.activeSlot >= state.playerCount) state.activeSlot = 0;
+
+        // Slots
+        const slotsEl = $('playerSlots');
+        slotsEl.innerHTML = '';
+        for (let i = 0; i < state.playerCount; i++) {
+          const charId = state.selectedChars[i];
+          const ch = CHARACTERS.find(c => c.id === charId);
+          const isActive = i === state.activeSlot;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `btn-bouncy p-3 rounded-2xl border-3 flex items-center gap-2.5 text-left ${
+            isActive
+              ? 'bg-[#FFF3BF] border-[#F59F00] shadow-toy-sm'
+              : 'bg-white border-[#E5DEC9] hover:bg-[#FFFDF5]'
+          }`;
+          btn.innerHTML = `
+            <div class="w-11 h-11 shrink-0">${getAvatarSVG(ch.id, 44)}</div>
+            <div class="min-w-0">
+              <div class="text-[11px] font-extrabold uppercase text-[#8C6D1F]">${t.playerLabel} ${i + 1}</div>
+              <div class="font-display font-bold text-base truncate">${ch.name}</div>
+            </div>
+          `;
+          btn.addEventListener('click', () => {
+            sfx.pop();
+            state.activeSlot = i;
+            renderSetup();
+          });
+          slotsEl.appendChild(btn);
+        }
+
+        // 6 Character Picker Grid
+        const gridEl = $('charPickerGrid');
+        gridEl.innerHTML = '';
+        CHARACTERS.forEach(ch => {
+          const takenIdx = state.selectedChars.slice(0, state.playerCount).indexOf(ch.id);
+          const isSelectedByActive = takenIdx === state.activeSlot;
+          const isTakenByOther = takenIdx !== -1 && takenIdx !== state.activeSlot;
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `btn-bouncy p-3 rounded-3xl border-3 flex flex-col items-center gap-1.5 relative ${
+            isSelectedByActive
+              ? 'bg-[#FFF9DB] border-[#F59F00] shadow-toy-sm'
+              : isTakenByOther
+              ? 'bg-[#F8F5EC] border-[#E5DEC9] opacity-65'
+              : 'bg-white border-[#E5DEC9] hover:border-[#FFD43B]'
+          }`;
+          card.innerHTML = `
+            ${takenIdx !== -1 ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white" style="background:${ch.color}">P${takenIdx + 1}</span>` : ''}
+            <div class="w-14 h-14 flex items-center justify-center">${getAvatarSVG(ch.id, 56)}</div>
+            <div class="font-display font-bold text-base text-[#2B2623]">${ch.name}</div>
+            <div class="text-[11px] font-bold text-[#6C6051]">${ch.desc[state.lang]}</div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-white" style="background:${ch.color}">${ch.colorName[state.lang]}</span>
+          `;
+          card.addEventListener('click', () => {
+            sfx.pop();
+            if (isTakenByOther) {
+              // Swap characters cleanly so duplicates never happen
+              const currentChar = state.selectedChars[state.activeSlot];
+              state.selectedChars[takenIdx] = currentChar;
+            }
+            state.selectedChars[state.activeSlot] = ch.id;
+            // Advance slot neatly for fast setup
+            if (state.playerCount > 1) {
+              state.activeSlot = (state.activeSlot + 1) % state.playerCount;
+            }
+            renderSetup();
+          });
+          gridEl.appendChild(card);
+        });
+      }
+
+      // ================== 9. START & RENDER BOARD GAME ==================
+      function startGame() {
+        sfx.star();
+        state.players = state.selectedChars.slice(0, state.playerCount).map(charId => ({
+          charId,
+          pos: 1,
+          finished: false
+        }));
+        state.currentPlayerIdx = 0;
+        state.isRolling = false;
+        state.collectedStars = new Set();
+        $('dieResultText').textContent = '';
+        populateDieFaces();
+        showView('game');
+      }
+
+      function populateDieFaces() {
+        document.querySelectorAll('#dieCube .die-face').forEach((faceEl) => {
+          const idx = Number(faceEl.dataset.face);
+          const ch = CHARACTERS[idx];
+          faceEl.innerHTML = `
+            <div class="w-12 h-12">${getAvatarSVG(ch.id, 48)}</div>
+            <span class="text-[11px] font-display font-bold text-white drop-shadow">${ch.colorName[state.lang]}</span>
+          `;
+        });
+      }
+
+      function renderTurnBanner() {
+        const p = state.players[state.currentPlayerIdx];
+        if (!p) return;
+        const ch = CHARACTERS.find(c => c.id === p.charId);
+        $('turnAvatar').innerHTML = getAvatarSVG(ch.id, 44);
+        $('turnPlayerName').textContent = `${ch.name} (${ch.colorName[state.lang]})`;
+        $('turnBanner').style.borderColor = ch.color;
+        populateDieFaces();
+      }
+
+      function renderPlayersProgress() {
+        const t = I18N[state.lang];
+        const list = $('playersProgressList');
+        list.innerHTML = '';
+        state.players.forEach((p, idx) => {
+          const ch = CHARACTERS.find(c => c.id === p.charId);
+          const active = idx === state.currentPlayerIdx;
+          const pct = Math.round(((p.pos - 1) / 23) * 100);
+          const card = document.createElement('div');
+          card.className = `p-2.5 rounded-2xl border-2 flex items-center gap-2.5 ${
+            active ? 'bg-[#FFF9DB] border-[#F59F00] shadow-sm' : 'bg-white border-[#E9ECEF]'
+          }`;
+          card.innerHTML = `
+            <div class="w-10 h-10 shrink-0 ${active ? 'token-active' : ''}">${getAvatarSVG(ch.id, 40)}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span class="truncate">${ch.name}</span>
+                <span class="text-[#6C6051]">${t.fieldWord} ${p.pos} / 24</span>
+              </div>
+              <div class="w-full h-2.5 mt-1 rounded-full bg-[#F1F3F5] overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${ch.color};"></div>
+              </div>
+            </div>
+          `;
+          list.appendChild(card);
+        });
+        $('starsCounterText').textContent = `${state.collectedStars.size} / 10`;
+      }
+
+      function renderBoard() {
+        const t = I18N[state.lang];
+        const grid = $('boardGrid');
+        grid.innerHTML = '';
+
+        // 4 rows winding S-curve:
+        // Row 0: 1..6 (L→R)
+        // Row 1: 12..7 (R→L)
+        // Row 2: 13..18 (L→R)
+        // Row 3: 24..19 (R→L)
+        const rows = [
+          BOARD_FIELDS.slice(0, 6),
+          BOARD_FIELDS.slice(6, 12).reverse(),
+          BOARD_FIELDS.slice(12, 18),
+          BOARD_FIELDS.slice(18, 24).reverse()
+        ];
+
+        rows.forEach((rowFields) => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3';
+
+          rowFields.forEach((field) => {
+            const isGoal = field.num === 24;
+            const isStart = field.num === 1;
+            const hasStar = Boolean(field.story);
+            const starCollected = state.collectedStars.has(field.num);
+
+            const tile = document.createElement('div');
+            tile.className = `stone-path-item relative min-h-[78px] sm:min-h-[96px] rounded-[1.35rem] border-[3px] border-white shadow-toy-sm p-1.5 flex flex-col items-center justify-between select-none ${hasStar ? 'cursor-pointer' : ''}`;
+            tile.style.background = isGoal
+              ? 'linear-gradient(135deg, #E63946, #F77F00, #FFC300, #40B556, #2B95D6)'
+              : field.color;
+
+            // Top row inside stepping stone: number + story badge
+            const topRow = document.createElement('div');
+            topRow.className = 'w-full flex items-center justify-between px-1';
+            topRow.innerHTML = `
+              <span class="font-display font-bold text-xs sm:text-sm text-white drop-shadow">${field.num}</span>
+              ${hasStar ? `<span class="text-sm sm:text-base drop-shadow" title="Story">${starCollected ? '⭐' : '📖'}</span>` : `<span class="text-[10px] text-white/75 font-bold">${field.icon}</span>`}
+            `;
+            tile.appendChild(topRow);
+
+            // Special Start / Goal labels
+            if (isStart) {
+              const lbl = document.createElement('span');
+              lbl.className = 'text-[9px] font-extrabold tracking-wider text-white bg-black/20 px-1.5 py-0.5 rounded-full';
+              lbl.textContent = t.startWord;
+              tile.appendChild(lbl);
+            } else if (isGoal) {
+              const lbl = document.createElement('span');
+              lbl.className = 'text-[10px] font-extrabold tracking-wider text-white bg-black/25 px-2 py-0.5 rounded-full flex items-center gap-0.5';
+              lbl.textContent = `⛺ ${t.goalWord}`;
+              tile.appendChild(lbl);
+            }
+
+            // Tokens on this field
+            const occupants = state.players
+              .map((p, idx) => ({ p, idx }))
+              .filter(({ p }) => p.pos === field.num);
+
+            const tokenWrap = document.createElement('div');
+            tokenWrap.className = 'flex flex-wrap items-center justify-center gap-0.5 mt-0.5';
+            occupants.forEach(({ p, idx }) => {
+              const isActive = idx === state.currentPlayerIdx;
+              const tok = document.createElement('div');
+              tok.className = `w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border-2 border-[#2B2623] shadow-sm flex items-center justify-center overflow-hidden ${isActive ? 'token-active ring-2 ring-[#FFE066]' : ''}`;
+              tok.innerHTML = getAvatarSVG(p.charId, 30);
+              tokenWrap.appendChild(tok);
+            });
+            tile.appendChild(tokenWrap);
+
+            if (hasStar) {
+              tile.addEventListener('click', () => {
+                openStoryModal(field.num, false);
+              });
+            }
+
+            rowEl.appendChild(tile);
+          });
+
+          grid.appendChild(rowEl);
+        });
+      }
+
+      // ================== 10. ROLL DIE & HOP ANIMATION ==================
+      function rollDie() {
+        if (state.isRolling) return;
+        const player = state.players[state.currentPlayerIdx];
+        if (!player) return;
+
+        state.isRolling = true;
+        $('btnRollDie').disabled = true;
+        $('dieResultText').textContent = '';
+        sfx.roll();
+
+        const cube = $('dieCube');
+        cube.classList.add('die-rolling');
+
+        const rolledColorIdx = Math.floor(Math.random() * 6);
+        const rolledChar = CHARACTERS[rolledColorIdx];
+
+        setTimeout(() => {
+          cube.classList.remove('die-rolling');
+          cube.style.transform = DIE_ROTATIONS[rolledColorIdx];
+
+          // Find next field ahead matching rolledColorIdx
+          let targetField = 24;
+          for (let f = player.pos + 1; f <= 24; f++) {
+            if (BOARD_FIELDS[f - 1].colorIdx === rolledColorIdx) {
+              targetField = f;
+              break;
+            }
+          }
+
+          // Brezplačni preizkus: samo prva vrsta travnika (polja 1–6)
+          if (!jeOdklenjeno() && targetField > FREE_DO_POLJA) {
+            state.isRolling = false;
+            $('btnRollDie').disabled = false;
+            $('lockModal').classList.remove('hidden');
+            return;
+          }
+
+          const jumpedToGoal = (targetField === 24 && BOARD_FIELDS[23].colorIdx !== rolledColorIdx);
+          $('dieResultText').textContent = jumpedToGoal
+            ? `${rolledChar.colorName[state.lang]} — ${I18N[state.lang].straightToGoal}`
+            : `${rolledChar.colorName[state.lang]} — ${rolledChar.name}!`;
+          $('dieResultText').style.color = rolledChar.color;
+
+          // Hop stone by stone
+          hopPlayerTo(player, targetField, () => {
+            if (player.pos === 24) {
+              player.finished = true;
+              state.isRolling = false;
+              $('btnRollDie').disabled = false;
+              triggerVictory();
+              return;
+            }
+            if (STORIES[player.pos]) {
+              openStoryModal(player.pos, true);
+            } else {
+              advanceTurn();
+            }
+          });
+        }, 680);
+      }
+
+      function hopPlayerTo(player, target, onDone) {
+        if (player.pos >= target) {
+          onDone();
+          return;
+        }
+        const step = () => {
+          player.pos += 1;
+          sfx.hop();
+          renderBoard();
+          renderPlayersProgress();
+          if (player.pos < target) {
+            setTimeout(step, 230);
+          } else {
+            setTimeout(onDone, 220);
+          }
+        };
+        step();
+      }
+
+      function advanceTurn() {
+        state.currentPlayerIdx = (state.currentPlayerIdx + 1) % state.players.length;
+        state.isRolling = false;
+        $('btnRollDie').disabled = false;
+        renderBoard();
+        renderPlayersProgress();
+        renderTurnBanner();
+      }
+
+      // ================== 11. 10 INTERACTIVE STORY MODALS ==================
+      let pendingTurnAdvance = false;
+
+      function openStoryModal(fieldNum, shouldAdvanceAfter) {
+        const story = STORIES[fieldNum];
+        if (!story) return;
+        state.activeStoryField = fieldNum;
+        pendingTurnAdvance = shouldAdvanceAfter;
+
+        const t = I18N[state.lang];
+        $('storyBadge').style.background = story.color;
+        $('storyBadge').textContent = story.num;
+        $('storyKicker').textContent = `${t.storyKicker} #${story.num}`;
+        $('storyTitle').textContent = story.title[state.lang];
+        $('storyText').textContent = story.text[state.lang];
+        $('storyFeedback').textContent = '';
+        $('storyStarState').textContent = state.collectedStars.has(fieldNum) ? '⭐' : '☆';
+
+        buildStoryActivity(story, fieldNum);
+        $('storyModal').classList.remove('hidden');
+      }
+
+      function completeStoryStar(fieldNum, msg) {
+        if (!state.collectedStars.has(fieldNum)) {
+          state.collectedStars.add(fieldNum);
+          sfx.star();
+          renderPlayersProgress();
+          renderBoard();
+        } else {
+          sfx.pop();
+        }
+        $('storyStarState').textContent = '⭐';
+        $('storyFeedback').textContent = msg;
+      }
+
+      function buildStoryActivity(story, fieldNum) {
+        const box = $('storyActivityBox');
+        box.innerHTML = '';
+        const doneMsg = story.doneMsg[state.lang];
+
+        if (story.type === 'hearts') {
+          const row = document.createElement('div');
+          row.className = 'flex justify-center gap-2 flex-wrap';
+          CHARACTERS.forEach(ch => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn-bouncy w-14 h-14 rounded-2xl bg-white border-2 border-[#E5DEC9] text-3xl flex items-center justify-center shadow-sm';
+            b.style.color = ch.color;
+            b.textContent = '❤';
+            b.addEventListener('click', () => {
+              b.style.background = '#FFF3BF';
+              b.style.borderColor = ch.color;
+              completeStoryStar(fieldNum, doneMsg);
+            });
+            row.appendChild(b);
+          });
+          box.appendChild(row);
+        } else if (story.type === 'acorns' || story.type === 'berries' || story.type === 'stars') {
+          let count = 0;
+          const emoji = story.type === 'acorns' ? '🌰' : story.type === 'berries' ? '🍓' : '⭐';
+          const bg = story.type === 'stars' ? 'bg-[#1C3D6E] border-[#4DABF7]' : 'bg-white border-[#E5DEC9]';
+          const row = document.createElement('div');
+          row.className = 'flex justify-center gap-4';
+          for (let i = 1; i <= 3; i++) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `btn-bouncy w-16 h-16 rounded-2xl border-3 ${bg} text-3xl flex items-center justify-center shadow-sm transition`;
+            b.textContent = emoji;
+            b.addEventListener('click', () => {
+              if (b.dataset.tapped) return;
+              b.dataset.tapped = '1';
+              count++;
+              b.style.transform = 'scale(1.15)';
+              b.textContent = `${i}`;
+              b.className = 'btn-bouncy w-16 h-16 rounded-2xl border-3 bg-[#FFE066] border-[#F59F00] font-display font-bold text-2xl text-[#2B2623]';
+              sfx.pop();
+              if (count >= 3) completeStoryStar(fieldNum, doneMsg);
+            });
+            row.appendChild(b);
+          }
+          box.appendChild(row);
+        } else if (story.type === 'stones') {
+          let step = 0;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-center gap-4 p-2 rounded-2xl bg-[#D0EBFF]';
+          const pino = document.createElement('div');
+          pino.innerHTML = getAvatarSVG('pino', 44);
+          row.appendChild(pino);
+          for (let i = 1; i <= 2; i++) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn-bouncy w-16 h-14 rounded-full bg-[#FFE066] border-3 border-[#E67700] font-display font-bold text-xl text-[#2B2623] shadow-sm';
+            b.textContent = i;
+            b.addEventListener('click', () => {
+              step++;
+              sfx.hop();
+              b.style.background = '#8CE99A';
+              if (step >= 2) completeStoryStar(fieldNum, doneMsg);
+            });
+            row.appendChild(b);
+          }
+          box.appendChild(row);
+        } else if (story.type === 'box') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-bouncy px-6 py-4 rounded-2xl bg-[#E63946] text-white font-display font-bold text-2xl border-3 border-white shadow-toy-sm';
+          btn.textContent = '🎁  ?';
+          btn.addEventListener('click', () => {
+            btn.style.background = '#2B95D6';
+            btn.textContent = '⚽';
+            completeStoryStar(fieldNum, doneMsg);
+          });
+          box.appendChild(btn);
+        } else if (story.type === 'concert') {
+          const row = document.createElement('div');
+          row.className = 'flex justify-center gap-3 flex-wrap';
+          const inst = [
+            { e: '🥁', c: '#FFC300', fn: sfx.drum },
+            { e: '🪈', c: '#40B556', fn: sfx.whistle },
+            { e: '🔔', c: '#E63946', fn: sfx.bell }
+          ];
+          inst.forEach(item => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn-bouncy w-18 h-16 px-4 rounded-2xl border-3 border-white text-3xl shadow-toy-sm';
+            b.style.background = item.c;
+            b.textContent = item.e;
+            b.addEventListener('click', () => {
+              item.fn();
+              completeStoryStar(fieldNum, doneMsg);
+            });
+            row.appendChild(b);
+          });
+          box.appendChild(row);
+        } else if (story.type === 'flashlight') {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex flex-col items-center gap-3';
+          const screen = document.createElement('div');
+          screen.className = 'w-full h-24 rounded-2xl bg-[#2B2623] flex items-center justify-center text-4xl transition duration-500';
+          screen.textContent = '🌧️';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-bouncy px-5 py-2.5 rounded-2xl bg-[#FFC300] font-display font-bold text-lg text-[#2B2623] shadow-sm';
+          btn.textContent = '🔦';
+          btn.addEventListener('click', () => {
+            screen.style.background = '#FFF3BF';
+            screen.textContent = '✨ 🐰 ✨';
+            completeStoryStar(fieldNum, doneMsg);
+          });
+          wrap.appendChild(screen);
+          wrap.appendChild(btn);
+          box.appendChild(wrap);
+        } else if (story.type === 'seed') {
+          let drops = 0;
+          const stages = ['🟤', '🌱', '🌿', '🌻'];
+          const plant = document.createElement('div');
+          plant.className = 'text-5xl transition-transform duration-300';
+          plant.textContent = stages[0];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-bouncy px-5 py-2.5 rounded-2xl bg-[#40B556] text-white font-display font-bold text-lg shadow-sm';
+          btn.textContent = '🚿  0 / 3';
+          btn.addEventListener('click', () => {
+            if (drops < 3) drops++;
+            plant.textContent = stages[drops];
+            plant.style.transform = 'scale(1.15)';
+            setTimeout(() => plant.style.transform = 'scale(1)', 200);
+            btn.textContent = `🚿  ${drops} / 3`;
+            sfx.hop();
+            if (drops >= 3) completeStoryStar(fieldNum, doneMsg);
+          });
+          box.appendChild(plant);
+          box.appendChild(btn);
+        } else if (story.type === 'flower') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-bouncy px-6 py-3 rounded-2xl bg-[#2B95D6] text-white font-display font-bold text-3xl border-3 border-white shadow-toy-sm';
+          btn.textContent = '🌹 → 🐦 🍯';
+          btn.addEventListener('click', () => {
+            btn.textContent = '🐦 ❤️ 🌹 🍯';
+            completeStoryStar(fieldNum, doneMsg);
+          });
+          box.appendChild(btn);
+        }
+      }
+
+      $('btnStoryContinue').addEventListener('click', () => {
+        sfx.pop();
+        $('storyModal').classList.add('hidden');
+        if (pendingTurnAdvance) {
+          pendingTurnAdvance = false;
+          advanceTurn();
+        }
+      });
+
+      // ================== 12. VICTORY & CONFETTI ==================
+      function triggerVictory() {
+        sfx.victory();
+        launchConfetti();
+        const stats = $('victoryStats');
+        stats.innerHTML = `<span class="px-3 py-1 rounded-full bg-[#FFF3BF] border-2 border-[#FFD43B] font-display font-bold text-sm">⭐ ${state.collectedStars.size} / 10</span>`;
+        state.players.forEach(p => {
+          const ch = CHARACTERS.find(c => c.id === p.charId);
+          stats.innerHTML += `<span class="px-3 py-1 rounded-full bg-white border-2 border-[#E5DEC9] font-display font-bold text-sm flex items-center gap-1">${getAvatarSVG(ch.id, 22)} ${ch.name} (${p.pos}/24)</span>`;
+        });
+        $('victoryModal').classList.remove('hidden');
+      }
+
+      function launchConfetti() {
+        const colors = ['#E63946', '#F77F00', '#FFC300', '#40B556', '#2B95D6', '#F783AC'];
+        for (let i = 0; i < 42; i++) {
+          const el = document.createElement('div');
+          el.className = 'confetti-piece';
+          el.style.left = `${Math.random() * 100}vw`;
+          el.style.background = colors[i % colors.length];
+          el.style.animationDuration = `${2.2 + Math.random() * 1.8}s`;
+          el.style.animationDelay = `${Math.random() * 0.6}s`;
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 4500);
+        }
+      }
+
+      // ================== 13. DIGITAL COLORING PAGE ==================
+      let selectedColor = '#E63946';
+      let coloringMode = 'fill'; // 'fill' | 'brush'
+      let brushSize = 11;
+      let undoStack = []; // { type: 'fill', id, prev } | { type: 'draw', dataUrl }
+      let coloringCelebrated = false;
+
+      const drawCanvas = $('drawCanvas');
+      const dCtx = drawCanvas.getContext('2d');
+      let isDrawing = false;
+      let lastX = 0, lastY = 0;
+
+      function renderColorPalette() {
+        const wrap = $('colorPalette');
+        wrap.innerHTML = '';
+        PALETTE.forEach(item => {
+          const active = selectedColor === item.hex;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.title = item.name;
+          b.className = `btn-bouncy shrink-0 w-11 h-11 rounded-2xl border-3 transition ${
+            active ? 'ring-4 ring-[#2B2623] scale-105 border-white' : 'border-white shadow-sm'
+          }`;
+          b.style.background = item.hex;
+          if (item.hex === '#FFFFFF') {
+            b.style.borderColor = '#CED4DA';
+            b.innerHTML = '<span class="text-xs font-bold text-[#6C6051]">✕</span>';
+          }
+          b.addEventListener('click', () => {
+            selectedColor = item.hex;
+            sfx.pop();
+            renderColorPalette();
+          });
+          wrap.appendChild(b);
+        });
+      }
+
+      function renderColorKey() {
+        const strip = $('colorKeyStrip');
+        strip.innerHTML = '';
+        CHARACTERS.forEach(ch => {
+          const pill = document.createElement('div');
+          pill.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#E5DEC9] text-xs font-bold';
+          pill.innerHTML = `<span class="w-4 h-4 rounded-full border border-[#2B2623]/20" style="background:${ch.color}"></span><span>${ch.name} (${ch.colorName[state.lang]})</span>`;
+          strip.appendChild(pill);
+        });
+      }
+
+      function setColoringMode(mode) {
+        coloringMode = mode;
+        $('btnModeFill').className = `mode-btn min-h-[42px] px-3.5 rounded-xl font-display font-bold text-sm flex items-center gap-1.5 transition ${
+          mode === 'fill' ? 'bg-[#FFC300] text-[#2B2623] shadow-sm' : 'text-[#6C6051]'
+        }`;
+        $('btnModeBrush').className = `mode-btn min-h-[42px] px-3.5 rounded-xl font-display font-bold text-sm flex items-center gap-1.5 transition ${
+          mode === 'brush' ? 'bg-[#FFC300] text-[#2B2623] shadow-sm' : 'text-[#6C6051]'
+        }`;
+        $('brushSizeGroup').classList.toggle('hidden', mode !== 'brush');
+        $('brushSizeGroup').classList.toggle('flex', mode === 'brush');
+        drawCanvas.classList.toggle('pointer-events-none', mode !== 'brush');
+      }
+
+      function updateBrushSizeUI() {
+        document.querySelectorAll('.brush-size-btn').forEach(btn => {
+          const active = Number(btn.dataset.size) === brushSize;
+          btn.className = `brush-size-btn min-w-[40px] min-h-[40px] rounded-xl border-2 font-display font-bold text-xs flex items-center justify-center ${
+            active ? 'bg-[#FFE066] border-[#F59F00] text-[#2B2623]' : 'bg-white border-[#DEE2E6] text-[#6C6051]'
+          }`;
+        });
+      }
+
+      function updateColoringProgress() {
+        const regions = document.querySelectorAll('#coloringSvg .color-region');
+        const total = regions.length;
+        let colored = 0;
+        regions.forEach(r => {
+          const f = (r.getAttribute('fill') || '#FFFFFF').toUpperCase();
+          if (f !== '#FFFFFF' && f !== 'WHITE') colored++;
+        });
+        $('coloringProgressBadge').textContent = `${I18N[state.lang].coloredCount} ${colored} / ${total}`;
+        if (total > 0 && colored / total >= 0.8 && !coloringCelebrated) {
+          coloringCelebrated = true;
+          $('coloringCelebrateBanner').classList.remove('hidden');
+          sfx.victory();
+          launchConfetti();
+        }
+      }
+
+      // Tap-to-fill SVG listeners
+      document.querySelectorAll('#coloringSvg .color-region').forEach(region => {
+        region.addEventListener('click', () => {
+          if (coloringMode !== 'fill') return;
+          const prev = region.getAttribute('fill') || '#FFFFFF';
+          if (prev.toUpperCase() === selectedColor.toUpperCase()) return;
+          undoStack.push({ type: 'fill', id: region.id, prev });
+          region.setAttribute('fill', selectedColor);
+          sfx.pop();
+          updateColoringProgress();
+        });
+      });
+
+      // Freehand canvas drawing events (Mouse + Touch)
+      function getCanvasPoint(e) {
+        const rect = drawCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((clientX - rect.left) / rect.width) * drawCanvas.width,
+          y: ((clientY - rect.top) / rect.height) * drawCanvas.height
+        };
+      }
+
+      function startDraw(e) {
+        if (coloringMode !== 'brush') return;
+        e.preventDefault();
+        undoStack.push({ type: 'draw', dataUrl: drawCanvas.toDataURL() });
+        isDrawing = true;
+        const pt = getCanvasPoint(e);
+        lastX = pt.x; lastY = pt.y;
+        dCtx.beginPath();
+        dCtx.arc(pt.x, pt.y, brushSize / 2, 0, Math.PI * 2);
+        dCtx.fillStyle = selectedColor;
+        dCtx.fill();
+      }
+      function moveDraw(e) {
+        if (!isDrawing || coloringMode !== 'brush') return;
+        e.preventDefault();
+        const pt = getCanvasPoint(e);
+        dCtx.beginPath();
+        dCtx.moveTo(lastX, lastY);
+        dCtx.lineTo(pt.x, pt.y);
+        dCtx.strokeStyle = selectedColor;
+        dCtx.lineWidth = brushSize;
+        dCtx.lineCap = 'round';
+        dCtx.lineJoin = 'round';
+        dCtx.stroke();
+        lastX = pt.x; lastY = pt.y;
+      }
+      function endDraw() { isDrawing = false; }
+
+      drawCanvas.addEventListener('mousedown', startDraw);
+      drawCanvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      drawCanvas.addEventListener('touchstart', startDraw, { passive: false });
+      drawCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', endDraw);
+
+      // Coloring helper toolbar actions
+      $('btnColorKey').addEventListener('click', () => {
+        sfx.pop();
+        $('colorKeyStrip').classList.toggle('hidden');
+        $('colorKeyStrip').classList.toggle('flex');
+      });
+
+      $('btnMagicHint').addEventListener('click', () => {
+        sfx.star();
+        document.querySelectorAll('#coloringSvg .color-region').forEach(r => {
+          const hint = r.getAttribute('data-hint');
+          if (hint) r.setAttribute('fill', hint);
+        });
+        updateColoringProgress();
+      });
+
+      $('btnUndo').addEventListener('click', () => {
+        sfx.pop();
+        const last = undoStack.pop();
+        if (!last) return;
+        if (last.type === 'fill') {
+          const el = document.getElementById(last.id);
+          if (el) el.setAttribute('fill', last.prev);
+          updateColoringProgress();
+        } else if (last.type === 'draw') {
+          const img = new Image();
+          img.onload = () => {
+            dCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+            dCtx.drawImage(img, 0, 0);
+          };
+          img.src = last.dataUrl;
+        }
+      });
+
+      $('btnClearColoring').addEventListener('click', () => {
+        sfx.pop();
+        document.querySelectorAll('#coloringSvg .color-region').forEach(r => r.setAttribute('fill', '#FFFFFF'));
+        dCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        undoStack = [];
+        coloringCelebrated = false;
+        $('coloringCelebrateBanner').classList.add('hidden');
+        updateColoringProgress();
+        showToast(I18N[state.lang].clearedToast);
+      });
+
+      // Export 2x PNG
+      $('btnSavePng').addEventListener('click', () => {
+        sfx.star();
+        const svgEl = $('coloringSvg');
+        const serializer = new XMLSerializer();
+        const svgStr = serializer.serializeToString(svgEl);
+        const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+
+        const img = new Image();
+        img.onload = () => {
+          const exportCanvas = document.createElement('canvas');
+          exportCanvas.width = 1600;
+          exportCanvas.height = 1120;
+          const ctx = exportCanvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, 1600, 1120);
+          ctx.drawImage(img, 0, 0, 1600, 1120);
+          ctx.drawImage(drawCanvas, 0, 0, 1600, 1120);
+
+          // Decorative frame
+          ctx.strokeStyle = '#FFC300';
+          ctx.lineWidth = 20;
+          ctx.strokeRect(10, 10, 1580, 1100);
+
+          // Artist name stamp
+          const name = $('artistNameInput').value.trim();
+          if (name) {
+            ctx.fillStyle = 'rgba(255, 253, 245, 0.9)';
+            ctx.fillRect(1140, 1020, 420, 62);
+            ctx.fillStyle = '#2B2623';
+            ctx.font = 'bold 34px Fredoka, Nunito, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(`🎨 ${name}`, 1540, 1063);
+          }
+
+          URL.revokeObjectURL(url);
+          const a = document.createElement('a');
+          a.download = 'mavricni-krog-pobarvanka.png';
+          a.href = exportCanvas.toDataURL('image/png');
+          a.click();
+          showToast(I18N[state.lang].savedToast);
+        };
+        img.src = url;
+      });
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      // ================== 14. EVENT WIRING ==================
+      $('btnHome').addEventListener('click', () => { sfx.pop(); showView('setup'); });
+      $('btnNavColoring').addEventListener('click', () => { sfx.pop(); showView('coloring'); });
+      $('btnBackToGame').addEventListener('click', () => {
+        sfx.pop();
+        if (state.players.length > 0) showView('game');
+        else showView('setup');
+      });
+      $('btnMute').addEventListener('click', () => {
+        isMuted = !isMuted;
+        $('muteIcon').textContent = isMuted ? '🔇' : '🔊';
+      });
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lang = btn.dataset.lang;
+          try { localStorage.setItem('mp_jezik', state.lang); } catch (e) {}
+          sfx.pop();
+          applyLang();
+        });
+      });
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.playerCount = Number(btn.dataset.count);
+          sfx.pop();
+          renderSetup();
+        });
+      });
+      $('btnStartGame').addEventListener('click', startGame);
+      $('btnNewGameTop').addEventListener('click', () => { sfx.pop(); showView('setup'); });
+      $('btnRollDie').addEventListener('click', rollDie);
+      $('dieTouchArea').addEventListener('click', rollDie);
+      $('btnOpenReward').addEventListener('click', () => {
+        $('victoryModal').classList.add('hidden');
+        showView('coloring');
+      });
+      $('lockClose').addEventListener('click', () => { $('lockModal').classList.add('hidden'); startGame(); });
+      $('btnPlayAgain').addEventListener('click', () => {
+        $('victoryModal').classList.add('hidden');
+        startGame();
+      });
+      $('btnModeFill').addEventListener('click', () => { sfx.pop(); setColoringMode('fill'); });
+      $('btnModeBrush').addEventListener('click', () => { sfx.pop(); setColoringMode('brush'); });
+      document.querySelectorAll('.brush-size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          brushSize = Number(btn.dataset.size);
+          sfx.pop();
+          updateBrushSizeUI();
+        });
+      });
+
+      // Initialize app – jezik prevzamemo iz aplikacije (?lang=xx ali localStorage)
+      try {
+        const qp = new URLSearchParams(location.search).get('lang');
+        const saved = qp || localStorage.getItem('mp_jezik');
+        const JEZIKI = ['sl']; // zaenkrat samo slovenščina
+        if (saved && I18N[saved] && JEZIKI.includes(saved)) state.lang = saved;
+        if (new URLSearchParams(location.search).get('pogled') === 'pobarvanka') setTimeout(() => showView('coloring'), 0);
+      } catch (e) {}
+      renderColorPalette();
+      setColoringMode('fill');
+      updateBrushSizeUI();
+      applyLang();
+    })();
+  </script>
+</body>
+</html>

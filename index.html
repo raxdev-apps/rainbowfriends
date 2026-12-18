@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mavrični prijatelji · by RAXDEV</title>
+  <meta name="claude:search" content="Otroška aplikacija z desetimi zvočnimi zgodbicami o šestih barvnih živalicah, z ilustriranimi naslovnicami, digitalnim barvanjem pobarvank in tiskanjem na A4. Brezplačni preizkus prve zgodbice, ostalo odklene aktivacijska koda za eno napravo. Vsebuje družabno igro z barvno kocko, barvni ključ, diplomo in admin stran za kode. Večjezična (SL, EN, DE) PWA v stilu pravljične knjigice.">
+  <meta name="description" content="10 toplih zvočnih zgodbic, pobarvanke za barvanje in tisk, družabna igra – deluje tudi brez interneta.">
+  <meta name="theme-color" content="#FFFDF5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Mavrični prijatelji">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/predstran.css">
+  <script src="js/podatki.js"></script>
+  <script src="js/besedila-sl.js"></script>
+  <!-- Skupna RAXDEV Google prijava (portal, RX HQ in vse aplikacije) -->
+  <script src="/assets/rx-cloud/rx-cloud.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="hdr">
+      <a class="brand" href="#predstran" aria-label="Predstran">
+        <img src="icons/icon-192.png" alt="">
+        <div><div class="t1" data-t="ime">Mavrični prijatelji</div><div class="t2">by RAXDEV</div></div>
+      </a>
+      <div class="hdr-r">
+        <button class="hbtn" type="button" data-act="deli" aria-label="Deli s prijateljem">📤 <span class="hide-s">Deli</span></button>
+        <a class="hbtn hb-open" id="hdrOpen" href="#domov">📚 <span>Odpri</span></a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= PREDSTRAN ================= -->
+  <section id="vIntro" class="hidden intro">
+    <!-- HERO -->
+    <div class="i-hero">
+      <div class="i-sky"><div class="i-rays"></div><div class="i-sun"></div>
+        <svg class="i-cloud c1" viewBox="0 0 120 50"><g fill="#fff"><ellipse cx="38" cy="30" rx="26" ry="15"/><ellipse cx="62" cy="22" rx="24" ry="16"/><ellipse cx="86" cy="31" rx="22" ry="13"/></g></svg>
+        <svg class="i-cloud c2" viewBox="0 0 120 50"><g fill="#fff"><ellipse cx="38" cy="30" rx="26" ry="15"/><ellipse cx="62" cy="22" rx="24" ry="16"/><ellipse cx="86" cy="31" rx="22" ry="13"/></g></svg>
+        <svg class="i-cloud c3" viewBox="0 0 120 50"><g fill="#fff"><ellipse cx="38" cy="30" rx="26" ry="15"/><ellipse cx="62" cy="22" rx="24" ry="16"/><ellipse cx="86" cy="31" rx="22" ry="13"/></g></svg>
+      </div>
+      <canvas id="iSpark" class="i-spark"></canvas>
+      <div class="i-hero-in">
+        <div class="i-badge">✨ Za otroke do 5 let · by RAXDEV</div>
+        <svg class="i-rainbow" viewBox="0 0 400 210" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-width="20">
+          <path pathLength="1" d="M20 200A180 180 0 0 1 380 200" stroke="#E53935"/><path pathLength="1" d="M42 200A158 158 0 0 1 358 200" stroke="#F57C00"/>
+          <path pathLength="1" d="M64 200A136 136 0 0 1 336 200" stroke="#FBC02D"/><path pathLength="1" d="M86 200A114 114 0 0 1 314 200" stroke="#43A047"/>
+          <path pathLength="1" d="M108 200A92 92 0 0 1 292 200" stroke="#1E88E5"/><path pathLength="1" d="M130 200A70 70 0 0 1 270 200" stroke="#795548"/></g></svg>
+        <h1 class="i-title" aria-label="Mavrični prijatelji"><span class="w1">Mavrični</span> <span class="w2">prijatelji</span></h1>
+        <p class="i-lead">10 toplih zgodbic, ki jih otrok <b>posluša, bere, pobarva</b> in <b>zaigra</b> – na telefonu, tablici ali na papirju.</p>
+        <div class="i-cta">
+          <a class="btn btn-green big" href="#zgodba-1" id="iTry">▶ Preizkusi zastonj</a>
+          <a class="btn btn-orange big" id="iBuy" href="#" target="_blank" rel="noopener">🛒 Kupi celotno zbirko</a>
+        </div>
+        <div class="i-friends" id="iFriends"></div>
+      </div>
+      <div class="i-wave"></div>
+    </div>
+
+    <div class="wrap">
+      <ul class="i-trust reveal">
+        <li><b>10</b><span>zvočnih pripovedi</span></li>
+        <li><b id="iNPob">8</b><span>pobarvank</span></li>
+        <li><b>24</b><span>polj družabne igre</span></li>
+        <li><b>✈️</b><span>deluje brez interneta</span></li>
+      </ul>
+
+      <!-- 1. KNJIGICA -->
+      <section class="i-sec">
+        <div class="i-kick reveal">1 · Digitalna knjigica</div>
+        <h2 class="i-h reveal">10 zgodbic = 10 malih znanj</h2>
+        <p class="i-p reveal">Vsaka zgodbica je kot prava knjigica: čudovita slika, besedilo za skupno branje, topla glasovna pripoved, vprašanje za pogovor in pobarvanka.</p>
+        <div class="carousel reveal" id="iCar" aria-label="Naslovnice zgodbic">
+          <div class="car-ring" id="iRing"></div>
+        </div>
+        <div class="car-cap" id="iCarCap"></div>
+        <div class="i-steps reveal">
+          <div><span>🖼️</span><b>Slika</b><small>ilustracija vsake zgodbe</small></div>
+          <div><span>📖</span><b>Zgodba</b><small>besedilo za skupno branje</small></div>
+          <div><span>🎧</span><b>Pripoved</b><small>topel glas, 1–2 minuti</small></div>
+          <div><span>💬</span><b>Pogovor</b><small>vprašanje in nauk</small></div>
+          <div><span>🖍️</span><b>Pobarvanka</b><small>v aplikaciji ali na papirju</small></div>
+        </div>
+        <div class="card i-listen reveal">
+          <button class="i-play" type="button" id="iPlay" aria-label="Poslušaj vzorec"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+          <div class="i-lw"><b>Poslušaj vzorec</b><small>Zgodbica 1 · Mavrični krog na travniku</small>
+            <div class="i-bars" id="iBars"></div></div>
+          <audio id="iAud" preload="none" src="audio/sl/01.mp3"></audio>
+        </div>
+        <div class="i-lessons reveal" id="iLessons"></div>
+      </section>
+
+      <!-- 2. ČAROBNO BARVANJE -->
+      <section class="i-sec two">
+        <div>
+          <div class="i-kick reveal">2 · Čarobno barvanje</div>
+          <h2 class="i-h reveal">Tapni in risba oživi</h2>
+          <p class="i-p reveal">Otrok pobarva sliko s kantico ali barvico kar v aplikaciji. Ali pa jo natisne na A4 in barva s pravimi barvicami – kot nekoč.</p>
+          <ul class="i-ticks reveal"><li>Kantica barva samo znotraj črt</li><li>Barve vseh 6 prijateljev + dodatne</li><li>Shrani sliko ali jo natisni</li></ul>
+        </div>
+        <div class="magic reveal" id="iMagic">
+          <img src="img/pobarvanke/01.jpg" alt="Prazna pobarvanka">
+          <div class="magic-c"><img src="img/pobarvano-01.jpg" alt="Pobarvana pobarvanka"></div>
+          <div class="magic-h"><span>🖍️</span></div>
+        </div>
+      </section>
+
+      <!-- 3. DRUŽABNA IGRA -->
+      <section class="i-sec two rev">
+        <div class="board reveal" id="iBoard">
+          <div class="b-path" id="iPath"></div>
+          <div class="b-die"><div class="cube" id="iCube"><i style="background:#E53935"></i><i style="background:#F57C00"></i><i style="background:#FBC02D"></i><i style="background:#43A047"></i><i style="background:#1E88E5"></i><i style="background:#795548"></i></div></div>
+        </div>
+        <div>
+          <div class="i-kick reveal">3 · Družabna igra</div>
+          <h2 class="i-h reveal">Pot skozi Mavrični travnik</h2>
+          <p class="i-p reveal">Vrzi barvno kocko in skači po 24 poljih. Na poljih z zgodbicami te čakajo mini igre: štej želode, pomagaj Pinu čez potok, zaigraj gozdni koncert …</p>
+          <ul class="i-ticks reveal"><li>1–4 igralci na eni napravi</li><li>Brez branja – barve vodijo pot</li><li>Na koncu nagradna pobarvanka</li></ul>
+          <a class="btn btn-light reveal" href="mavricni_travnik.html">🎲 Zaigraj prvo vrsto zastonj</a>
+        </div>
+      </section>
+
+      <!-- 4. NATISNI IN PODARI -->
+      <section class="i-sec two">
+        <div>
+          <div class="i-kick reveal">4 · Za na hladilnik</div>
+          <h2 class="i-h reveal">Diploma »Mali prijatelj barv«</h2>
+          <p class="i-p reveal">Ko otrok spozna vseh 6 prijateljev, natisnete diplomo z njegovim imenom. Zraven še barvni ključ in vse knjigice za tisk na A4.</p>
+        </div>
+        <div class="dip reveal"><img src="img/diploma.jpg" alt="Diploma"><span class="dip-name">Ana</span><i class="shine"></i></div>
+      </section>
+
+      <!-- 5. ZA STARŠE -->
+      <section class="i-sec">
+        <div class="i-kick reveal">Za starše</div>
+        <h2 class="i-h reveal">Mirni večeri, brez oglasov</h2>
+        <div class="i-feat reveal">
+          <div><span>🚫</span><b>Brez oglasov</b><small>in brez nakupov v aplikaciji</small></div>
+          <div><span>✈️</span><b>Brez interneta</b><small>enkrat prenesete, nato deluje povsod</small></div>
+          <div><span>♾️</span><b>Za vedno</b><small>1 nakup = 1 koda = dostop za vedno</small></div>
+          <div><span>📱</span><b>Telefon in tablica</b><small>Android, iPhone, iPad, računalnik</small></div>
+        </div>
+        <div class="faq reveal">
+          <details><summary>Kako dobim kodo?</summary><p>Ob nakupu prejmete svojo aktivacijsko kodo. V aplikaciji tapnete »Imam kodo« in zbirka se odklene.</p></details>
+          <details><summary>Na koliko napravah deluje?</summary><p>Ena koda velja za eno napravo, za vedno. Za drugo napravo kupite še eno kodo.</p></details>
+          <details><summary>Kaj če zamenjam telefon?</summary><p>Pišite nam s kodo in jo ponastavimo, da jo lahko uporabite na novi napravi.</p></details>
+          <details><summary>Ali deluje brez interneta?</summary><p>Da. Po odklepu tapnite »Prenesi« in vse zgodbice, slike in igra delujejo tudi v letalskem načinu.</p></details>
+          <details><summary>Ali lahko najprej preizkusimo?</summary><p>Seveda. Prva zgodbica s pripovedjo, prva pobarvanka in prva vrsta igre so brezplačne.</p></details>
+        </div>
+      </section>
+
+      <!-- CTA + DELI -->
+      <section class="i-final reveal">
+        <h2>Pripravljeni na Mavrični travnik? 🌈</h2>
+        <div class="i-cta">
+          <a class="btn btn-green big" href="#zgodba-1">▶ Preizkusi zastonj</a>
+          <a class="btn btn-orange big" id="iBuy2" href="#" target="_blank" rel="noopener">🛒 Kupi zbirko</a>
+          <button class="btn btn-light big" type="button" data-act="odkleni">🔓 Imam kodo</button>
+        </div>
+        <div class="i-share">
+          <b>Deli veselje s prijatelji</b>
+          <div class="shr" id="iShare"></div>
+        </div>
+      </section>
+      <footer>Mavrični prijatelji · <a href="https://raxdev-apps.github.io/" target="_blank" rel="noopener">by RAXDEV</a></footer>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <!-- ================= DOMOV ================= -->
+    <section id="vHome" class="hidden">
+      <div class="hero">
+        <div class="hero-txt">
+          <h1 data-t="heroNaslov">Zdravo, mali prijatelj!</h1>
+          <p data-t="heroUvod">Poslušaj zgodbice, pobarvaj prijatelje in igraj po Mavričnem travniku.</p>
+        </div>
+        <img class="hero-img" src="img/liki.jpg" alt="Rubi, Oli, Lulu, Pino, Milo in Bruno">
+      </div>
+
+      <div class="card buy hidden" id="buyCard">
+        <div class="buy-top">
+          <span class="badge" data-t="preizkus">Brezplačni preizkus</span>
+          <h2 data-t="buyNaslov">Odkleni celotno zbirko</h2>
+          <p data-t="buyUvod">Prva zgodbica, prva pobarvanka in začetek igre so brezplačni. S kodo dobiš vse, za vedno.</p>
+        </div>
+        <ul class="perks">
+          <li data-t="perk1">🎧 10 zvočnih zgodbic</li><li data-t="perk2">🖍️ 10 pobarvank – barvaj ali natisni</li>
+          <li data-t="perk3">🎲 Celotna družabna igra</li><li data-t="perk4">🏅 Diploma »Mali prijatelj barv«</li>
+        </ul>
+        <div class="btnrow">
+          <button class="btn btn-green" type="button" data-act="odkleni">🔓 <span data-t="imamKodo">Imam kodo</span></button>
+          <a class="btn btn-orange" id="lnkBuy" href="#" target="_blank" rel="noopener">🛒 <span data-t="kupi">Kupi zbirko</span></a>
+        </div>
+      </div>
+
+      <div class="card offline hidden" id="offCard">
+        <div class="offic">📥</div>
+        <div class="txt">
+          <b data-t="offNaslov">Uporaba brez interneta</b>
+          <div class="small" id="offState"></div>
+          <div class="bar hidden" id="offBar"><i></i></div>
+        </div>
+        <button class="btn btn-blue" id="btnDownload" type="button"><span data-t="prenesi">Prenesi</span></button>
+      </div>
+
+      <div class="card ios hidden" id="iosCard">
+        <b data-t="iosNaslov">Namig za iPhone in iPad</b><br>
+        <span data-t="iosBesedilo">V Safariju tapnite Deli</span>
+        <svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px"><path fill="#1C7ED6" d="M12 2l4 4h-3v8h-2V6H8l4-4zm-7 9h4v2H7v7h10v-7h-2v-2h4v11H5V11z"/></svg>
+        <span data-t="iosBesedilo2">in nato »Dodaj na začetni zaslon«.</span>
+      </div>
+      <button class="btn btn-orange hidden" id="btnInstall" type="button" style="width:100%;margin-top:14px">📲 <span data-t="namesti">Namesti aplikacijo</span></button>
+
+      <h2 class="sectitle" data-t="zgodbice">📚 Zgodbice</h2>
+      <div class="grid" id="storyGrid"></div>
+
+      <h2 class="sectitle" data-t="barvaj">🖍️ Pobarvanke</h2>
+      <p class="sub" data-t="barvajUvod">Pobarvaj v aplikaciji ali natisni in barvaj s pravimi barvicami.</p>
+      <div class="grid" id="colorGrid"></div>
+
+      <h2 class="sectitle" data-t="igraj">🎲 Igraj in natisni</h2>
+      <div class="row two">
+        <a class="tile t-game" id="lnkGame" href="mavricni_travnik.html">
+          <span class="ic">🎲</span><span><b data-t="igra">Pot skozi Mavrični travnik</b><small data-t="igraOpis">Družabna igra z barvno kocko za 1–4 igralce</small></span>
+        </a>
+        <a class="tile t-print" href="#natisni">
+          <span class="ic">🖨️</span><span><b data-t="natisni">Natisni</b><small data-t="natisniOpis">Zgodbice, pobarvanke, barvni ključ in diploma (A4)</small></span>
+        </a>
+      </div>
+      <button class="btn btn-light" type="button" data-act="deli" style="width:100%;margin-top:16px">📤 Deli s prijateljem</button>
+      <div id="rxSlot"></div>
+      <footer><span data-t="ime">Mavrični prijatelji</span> · <a href="https://raxdev-apps.github.io/" target="_blank" rel="noopener">by RAXDEV</a><br>
+        <span id="footState"></span> · <a href="#admin" class="adm">admin</a></footer>
+    </section>
+
+    <!-- ================= ZGODBICA (digitalna knjigica) ================= -->
+    <section id="vStory" class="hidden">
+      <div class="book">
+        <div class="topbar"><a class="btn btn-light sm" href="#domov">← <span data-t="vse">Vse zgodbice</span></a></div>
+
+        <!-- 1. slika -->
+        <div class="sv-cover"><img id="svImg" alt=""><span class="sv-n" id="svN"></span></div>
+        <div class="sv-head" id="svHead">
+          <div class="k" id="svKicker"></div>
+          <h2 id="svTitle"></h2>
+          <div class="av" id="svChars"></div>
+        </div>
+
+        <!-- 2. zgodba -->
+        <article class="card page" id="svPage">
+          <div class="tekst" id="svText"></div>
+          <div class="fade hidden" id="svFade"></div>
+        </article>
+        <div class="card lockbox hidden" id="storyLock">
+          <div class="lk">🔒</div>
+          <p data-t="zaklenjenoZgodba">Ta zgodbica je del celotne zbirke.</p>
+          <button class="btn btn-green" type="button" data-act="odkleni">🔓 <span data-t="odkleniVse">Odkleni zbirko</span></button>
+        </div>
+
+        <!-- 3. glasovna pripoved -->
+        <div class="card player" id="playerCard">
+          <div class="pl-row">
+            <button class="play" id="btnPlay" type="button" aria-label="Predvajaj"></button>
+            <div class="pl-main">
+              <div class="pl-lbl">🎧 <span data-t="poslusaj">Poslušaj pripoved</span><span class="eq hidden" id="eq"><i></i><i></i><i></i></span></div>
+              <input type="range" class="seek" id="seek" min="0" max="100" value="0" step="0.1" aria-label="Položaj">
+              <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+            </div>
+          </div>
+          <div class="pl-note hidden" id="plNote"></div>
+          <audio id="aud" preload="metadata" playsinline></audio>
+        </div>
+
+        <!-- 4. za pogovor + kaj se naučimo -->
+        <div id="svTalk">
+          <div class="card box"><h3>💬 <span data-t="pogovor">Za pogovor</span></h3><p class="q" id="svQ"></p></div>
+          <div class="card box"><h3>🌱 <span data-t="nauk">Kaj se naučimo</span></h3><p id="svNauk"></p></div>
+        </div>
+
+        <!-- 5. pobarvanka + natisni -->
+        <div class="card box colorbox" id="svColorBox">
+          <img id="svBW" alt="">
+          <div class="cbt">
+            <h3>🖍️ <span data-t="pobarvanka">Pobarvanka</span></h3>
+            <p class="small" data-t="pobarvankaZgodba">Pobarvaj v aplikaciji ali natisni in barvaj s pravimi barvicami.</p>
+            <div class="btnrow">
+              <a class="btn btn-orange" id="lnkColorStory" href="#">🖍️ <span data-t="pobarvaj">Pobarvaj</span></a>
+              <button class="btn btn-light" id="btnPrintStory" type="button">🖨️ <span data-t="natisniKnjigico">Natisni knjigico</span></button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-light" type="button" data-act="deli" data-zgodba="1" id="btnShareStory">📤 Deli to zgodbico s prijateljem</button>
+        <div class="pl-nav">
+          <button class="btn btn-light" id="btnPrev" type="button">◀ <span data-t="prejsnja">Prejšnja</span></button>
+          <button class="btn btn-light" id="btnNext" type="button"><span data-t="naslednja">Naslednja</span> ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BARVANJE ================= -->
+    <section id="vColor" class="hidden">
+      <div class="topbar">
+        <a class="btn btn-light sm" id="cBack" href="#domov">← <span data-t="nazajZgodba">Nazaj na zgodbico</span></a>
+        <h2 class="ctitle" id="cTitle"></h2>
+      </div>
+      <div class="card ctools">
+        <div class="ctrow">
+          <div class="seg">
+            <button type="button" id="mFill" class="on">🪣 <span data-t="kanta">Kanta</span></button>
+            <button type="button" id="mBrush">🖍️ <span data-t="barvica">Barvica</span></button>
+          </div>
+          <div class="seg hidden" id="sizes">
+            <button type="button" data-s="8">S</button><button type="button" data-s="18" class="on">M</button><button type="button" data-s="34">L</button>
+          </div>
+          <div class="ctact">
+            <button type="button" class="btn btn-light xs" id="cUndo">↩ <span data-t="razveljavi">Razveljavi</span></button>
+            <button type="button" class="btn btn-light xs" id="cClear">🧽 <span data-t="pocisti">Počisti</span></button>
+          </div>
+        </div>
+        <div class="pal" id="pal"></div>
+      </div>
+      <div class="cwrap" id="cWrap">
+        <canvas id="cCol" width="900" height="1200"></canvas>
+        <canvas id="cLine" width="900" height="1200"></canvas>
+        <div class="cload" id="cLoad" data-t="nalagam">Nalagam …</div>
+      </div>
+      <div class="btnrow">
+        <button class="btn btn-blue" type="button" id="cSave">💾 <span data-t="shraniSliko">Shrani sliko</span></button>
+        <button class="btn btn-light" type="button" id="cPrintMine">🖨️ <span data-t="natisniMojo">Natisni mojo sliko</span></button>
+        <button class="btn btn-light" type="button" id="cPrintEmpty">📄 <span data-t="natisniPrazno">Natisni prazno</span></button>
+      </div>
+      <div class="pl-nav">
+        <button class="btn btn-light" id="cPrev" type="button">◀ <span data-t="prejsnja">Prejšnja</span></button>
+        <button class="btn btn-light" id="cNext" type="button"><span data-t="naslednja">Naslednja</span> ▶</button>
+      </div>
+    </section>
+
+    <!-- ================= TISK ================= -->
+    <section id="vPrint" class="hidden">
+      <div class="topbar"><a class="btn btn-light sm" href="#domov">← <span data-t="domov">Domov</span></a></div>
+      <h2 class="sectitle" data-t="natisniNaslov">🖨️ Natisni na A4</h2>
+      <p class="sub" data-t="natisniUvod">Izberi, kaj želiš natisniti. Deluje tudi »Shrani kot PDF«.</p>
+      <div class="plist" id="printList"></div>
+      <div class="card box diploma-box">
+        <h3>🏅 <span data-t="diploma">Diploma »Mali prijatelj barv«</span></h3>
+        <div class="dform">
+          <input id="dName" class="inp" maxlength="30" data-ph="imeOtroka" placeholder="Ime otroka">
+          <button class="btn btn-green" type="button" id="btnDiploma">🖨️ <span data-t="natisniDiplomo">Natisni diplomo</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ADMIN ================= -->
+    <section id="vAdmin" class="hidden">
+      <div class="topbar"><a class="btn btn-light sm" href="#domov">← Domov</a><h2 class="ctitle">🔑 Admin · aktivacijske kode</h2></div>
+      <div class="card box hidden" id="admDemo">
+        <p class="small"><b>Testni način:</b> kode se hranijo samo v tem brskalniku (za preizkus). Ko priklopimo Supabase, gre vse v oblak.</p>
+        <h3 style="margin-top:12px">🧪 Preizkus »1 koda = 1 naprava«</h3>
+        <p class="small">Ta naprava: <code id="admDev"></code> · <span id="admAct"></span></p>
+        <div class="btnrow"><button class="btn btn-light xs" type="button" id="admNewDev">📱 Simuliraj drugo napravo</button><button class="btn btn-light xs" type="button" id="admLock">🔒 Zakleni to napravo</button></div>
+      </div>
+      <div class="card box hidden" id="admLogin">
+        <p>Za admin se prijavi s svojim Google računom.</p>
+        <button class="btn btn-light" type="button" id="admGoogle">Prijava z Google</button>
+        <p class="msg err" id="admErr"></p>
+      </div>
+      <div id="admMain" class="hidden">
+        <div class="stats" id="admStats"></div>
+        <div class="card box">
+          <h3>➕ Ustvari nove kode</h3>
+          <div class="dform">
+            <input id="admN" class="inp" type="number" min="1" max="1000" value="10" style="max-width:110px">
+            <input id="admNote" class="inp" maxlength="60" placeholder="Opomba (npr. Etsy december)">
+            <button class="btn btn-green" type="button" id="admCreate">Ustvari</button>
+          </div>
+          <div id="admNew" class="hidden">
+            <textarea id="admNewList" class="inp" rows="6" readonly></textarea>
+            <div class="btnrow"><button class="btn btn-light xs" type="button" id="admCopyNew">📋 Kopiraj</button><button class="btn btn-light xs" type="button" id="admCsvNew">⬇ CSV</button></div>
+          </div>
+        </div>
+        <div class="card box">
+          <div class="admfilt">
+            <div class="seg" id="admTabs">
+              <button type="button" data-f="vse" class="on">Vse</button><button type="button" data-f="proste">Proste</button><button type="button" data-f="porabljene">Porabljene</button><button type="button" data-f="onemogocene">Onemogočene</button>
+            </div>
+            <input id="admQ" class="inp" placeholder="Išči kodo, e-pošto, opombo">
+          </div>
+          <div class="scroll"><table class="adm"><thead><tr><th>Koda</th><th>Stanje</th><th>Kupec (e-pošta)</th><th>Opomba</th><th>Porabljena</th><th></th></tr></thead><tbody id="admRows"></tbody></table></div>
+          <div class="btnrow"><button class="btn btn-light xs" type="button" id="admCopyFree">📋 Kopiraj vse proste</button><button class="btn btn-light xs" type="button" id="admCsv">⬇ Izvozi CSV</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= ODKLEP (okno) ================= -->
+  <div class="sheet hidden" id="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-in pop">
+      <button class="x" type="button" id="sheetX" aria-label="Zapri">✕</button>
+      <svg class="rainbow" viewBox="0 0 260 110" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-width="13"><path d="M20 105A110 110 0 0 1 240 105" stroke="#E53935"/><path d="M35 105A95 95 0 0 1 225 105" stroke="#F57C00"/><path d="M50 105A80 80 0 0 1 210 105" stroke="#FBC02D"/><path d="M65 105A65 65 0 0 1 195 105" stroke="#43A047"/><path d="M80 105A50 50 0 0 1 180 105" stroke="#1E88E5"/><path d="M95 105A35 35 0 0 1 165 105" stroke="#795548"/></g></svg>
+      <h2 data-t="buyNaslov">Odkleni celotno zbirko</h2>
+      <p class="small" data-t="sheetUvod">Vpiši aktivacijsko kodo, ki si jo prejel ob nakupu.</p>
+      <input id="codeIn" class="codein" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MAVRICA-XXXX-XXXX" maxlength="24">
+      <button id="btnUnlock" class="btn btn-green" type="button" style="width:100%;margin-top:12px">🔓 <span data-t="odkleniVse">Odkleni zbirko</span></button>
+      <div id="lockMsg" class="msg"></div>
+      <p class="small" data-t="kodaInfo">1 koda = 1 naprava, dostop za vedno. Po odklepu deluje tudi brez interneta.</p>
+      <a class="buylink" id="lnkBuy2" href="#" target="_blank" rel="noopener">🛒 <span data-t="nimasKode">Še nimaš kode? Kupi zbirko</span></a>
+      <div id="testBadge" class="testbadge hidden">TESTNI NAČIN · koda TEST-MAVRICA</div>
+    </div>
+  </div>
+
+  <!-- ================= DELI ================= -->
+  <div class="sheet hidden" id="shareSheet" role="dialog" aria-modal="true">
+    <div class="sheet-in pop">
+      <button class="x" type="button" data-close="shareSheet" aria-label="Zapri">✕</button>
+      <div style="font-size:42px">💌</div>
+      <h2>Deli s prijateljem</h2>
+      <p class="small" id="shareTxt">Pošlji povezavo do Mavričnih prijateljev – prva zgodbica je zastonj.</p>
+      <div class="shr" id="shareBtns"></div>
+    </div>
+  </div>
+
+  <div id="printArea" aria-hidden="true"></div>
+  <div class="toast hidden" id="toast"></div>
+  <script src="js/app.js"></script>
+  <script src="js/barvanje.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/predstran.js"></script>
+  <script>window.MP_START();</script>
+</body>
+</html>
