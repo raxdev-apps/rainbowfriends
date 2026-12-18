@@ -204,7 +204,7 @@
       return '<a class="cardimg' + (free ? '' : ' locked') + '" href="#zgodba-' + z.st + '">' +
         '<img src="' + img(z.st, 'naslovnice') + '" alt="" loading="lazy">' +
         '<span class="n" style="background:' + z.barva + '">' + z.st + '</span>' +
-        (!ok && free ? '<span class="chip free">' + esc(t('zastonj')) + '</span>' : '<span class="chip">' + (h[z.st] ? '⭐ ' : '') + Math.round(z.trajanje / 6) / 10 + ' ' + t('minut') + '</span>') +
+        (!ok && free ? '<span class="chip free">' + esc(t('zastonj')) + '</span>' : '<span class="chip">' + (h[z.st] ? '⭐ ' : '⏱ ') + fmt(z.trajanje) + '</span>') +
         (free ? '' : '<span class="lock">🔒</span>') +
         '<span class="lbl">' + esc(z.naslov[lang]) + '</span></a>';
     }).join('');
