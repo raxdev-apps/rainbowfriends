@@ -3,7 +3,7 @@
   'use strict';
   var U = window.MP_UTIL, A = window.MP_APP, $ = U.$;
   var cv = $('dCanvas'), g = cv.getContext('2d'), S = 2;          // platno 2304 × 1728 = okvir 1152 × 864 ×2
-  var bg = new Image(), vrsta = 'barve', spol = '', ready = false, odkl = false;
+  var qr = new Image(), bg = new Image(), vrsta = 'barve', spol = '', ready = false, odkl = false;
 
   // Besedila: [naslov za dečka, za deklico, nevtralno], vrstica z razlogom (% = končnica glagola)
   var V = {
@@ -82,10 +82,15 @@
 
     // datum, medalja, podpis
     g.font = F(700, 15, "'Nunito'"); g.fillStyle = '#7A6A58';
-    g.fillText(datum(), 300 * S, 518 * S);
+    g.fillText(datum(), 340 * S, 518 * S);
     g.strokeStyle = '#C9B48E'; g.lineWidth = 1.5 * S;
-    g.beginPath(); g.moveTo(215 * S, 526 * S); g.lineTo(385 * S, 526 * S); g.stroke();
-    g.font = F(600, 12, "'Nunito'"); g.fillText('Datum', 300 * S, 541 * S);
+    g.beginPath(); g.moveTo(262 * S, 526 * S); g.lineTo(418 * S, 526 * S); g.stroke();
+    g.font = F(600, 12, "'Nunito'"); g.fillText('Datum', 340 * S, 541 * S);
+    if (qr.complete && qr.naturalWidth) {   // QR: skeniraj in poslušaj zgodbice
+      g.fillStyle = '#fff'; g.fillRect(170 * S, 462 * S, 66 * S, 66 * S);
+      g.drawImage(qr, 172 * S, 464 * S, 62 * S, 62 * S);
+      g.font = F(700, 9.5, "'Nunito'"); g.fillStyle = '#7A6A58'; g.fillText('Poslušaj zgodbice', 203 * S, 541 * S);
+    }
     var od = ($('dOd').value || '').trim();
     if (od) { g.font = F(700, fit(od, 700, 16, 170, "'Fredoka'"), "'Fredoka'"); g.fillStyle = '#2B2623'; g.fillText(od, 852 * S, 518 * S); }
     g.beginPath(); g.moveTo(767 * S, 526 * S); g.lineTo(937 * S, 526 * S); g.stroke();
@@ -151,6 +156,8 @@
     if (f && f.load) Promise.all([f.load("700 40px 'Fredoka'"), f.load("600 40px 'Fredoka'"), f.load("700 20px 'Nunito'"), f.load("600 20px 'Nunito'")]).then(draw, draw);
     else draw();
   };
+  qr.onload = function () { if (ready) draw(); };
+  qr.src = 'img/qr/qr_predstran.png';
   bg.src = 'img/diploma.jpg';
   window.MP_DIPLOMA = { refresh: refresh, draw: draw };
   refresh(A.odklenjeno());
