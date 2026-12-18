@@ -104,12 +104,14 @@
     if (zakleni()) return;
     draw();
     window.MP_PRINT('<div class="pp dip"><img src="' + cv.toDataURL('image/jpeg', .93) + '"></div>');
+    if (window.MP_DOS) window.MP_DOS.dogodek('diploma');
   });
   $('btnDipSave').addEventListener('click', function () {
     if (zakleni()) return;
     draw();
     slika(function (b) {
       if (!b) return;
+      if (window.MP_DOS) window.MP_DOS.dogodek('diploma');
       var ime = ($('dName').value || '').trim().replace(/[^\wčšžćđČŠŽĆĐ -]/g, '').replace(/\s+/g, '-') || 'otrok';
       var name = 'diploma-' + ime + '.png';
       try {

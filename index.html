@@ -145,10 +145,30 @@
       <section class="i-sec two">
         <div>
           <div class="i-kick reveal">4 · Za na hladilnik</div>
-          <h2 class="i-h reveal">Diploma »Mali prijatelj barv«</h2>
-          <p class="i-p reveal">Ko otrok spozna vseh 6 prijateljev, natisnete diplomo z njegovim imenom. Zraven še barvni ključ in vse knjigice za tisk na A4.</p>
+          <h2 class="i-h reveal">Diploma za malega junaka</h2>
+          <p class="i-p reveal">Vpišete ime, izberete, za kaj jo podelite – mali prijatelj barv, poslušalec zgodbic, mali umetnik ali pogumen kot Pino – in jo natisnete ali shranite. Z zlato medaljo in QR kodo do zgodbic.</p>
         </div>
-        <div class="dip reveal"><img src="img/diploma.jpg" alt="Diploma"><span class="dip-name">Ana</span><i class="shine"></i></div>
+        <div class="dip reveal"><img src="img/diploma-primer.jpg" alt="Diploma z imenom Ana"><i class="shine"></i></div>
+      </section>
+
+      <!-- 4b. NALEPKE, SPOMIN, KARTICA -->
+      <section class="i-sec">
+        <div class="i-kick reveal">5 · Še več veselja</div>
+        <h2 class="i-h reveal">Nalepke, spomin in kartica za babico</h2>
+        <div class="i-trio">
+          <div class="i-tc reveal">
+            <div class="i-stk"><img src="img/liki/rubi.png" alt=""><span>🎧</span><img src="img/liki/pino.png" alt=""><span>🏆</span><img src="img/liki/bruno.png" alt=""></div>
+            <b>⭐ Album nalepk</b><small>Za vsako poslušano zgodbico, pobarvanko in igro otrok dobi novo nalepko. 16 jih čaka!</small>
+          </div>
+          <div class="i-tc reveal">
+            <div class="i-mem"><i class="bk"></i><i class="fr"><img src="img/liki/lulu.png" alt=""></i><i class="fr"><img src="img/liki/lulu.png" alt=""></i><i class="bk"></i></div>
+            <b>🧠 Igra Spomin</b><small>Poišči pare prijateljev ali v barvnem izzivu poveži lik z njegovo barvo. Sam ali v dvoje.</small>
+          </div>
+          <div class="i-tc reveal">
+            <div class="i-kar"><img src="img/kartica-primer.jpg" alt="Kartica za babico"></div>
+            <b>💌 Kartica za babico</b><small>Svojo pobarvanko pošlje babici, dedku ali mami – po Viberju, WhatsAppu ali natisnjeno.</small>
+          </div>
+        </div>
       </section>
 
       <!-- 5. ZA STARŠE -->
@@ -206,7 +226,7 @@
         </div>
         <ul class="perks">
           <li data-t="perk1">🎧 10 zvočnih zgodbic</li><li data-t="perk2">🖍️ 10 pobarvank – barvaj ali natisni</li>
-          <li data-t="perk3">🎲 Celotna družabna igra</li><li data-t="perk4">🏅 Diploma »Mali prijatelj barv«</li>
+          <li data-t="perk3">🎲 Celotna družabna igra in Spomin</li><li data-t="perk4">🏅 Diploma, nalepke in kartice</li>
         </ul>
         <div class="btnrow">
           <button class="btn btn-green" type="button" data-act="odkleni">🔓 <span data-t="imamKodo">Imam kodo</span></button>
@@ -240,7 +260,17 @@
       <div class="grid" id="colorGrid"></div>
 
       <h2 class="sectitle" data-t="igraj">🎲 Igraj in natisni</h2>
+      <a class="nal-tile" href="#nalepke">
+        <span class="nt-st"><img src="img/liki/rubi.png" alt=""><img src="img/liki/pino.png" alt=""><img src="img/liki/bruno.png" alt=""></span>
+        <span class="nt-tx"><b>⭐ Moje nalepke</b><small id="nalTileSt">0 / 16 nalepk</small></span><span class="nt-go">→</span>
+      </a>
       <div class="row two">
+        <a class="tile t-mem" href="#spomin">
+          <span class="ic">🧠</span><span><b>Spomin</b><small>Poišči pare Mavričnih prijateljev</small></span>
+        </a>
+        <a class="tile t-card" href="#kartica">
+          <span class="ic">💌</span><span><b>Kartica za babico</b><small>Pošlji svojo umetnino nekomu, ki ga imaš rad</small></span>
+        </a>
         <a class="tile t-game" id="lnkGame" href="mavricni_travnik.html">
           <span class="ic">🎲</span><span><b data-t="igra">Pot skozi Mavrični travnik</b><small data-t="igraOpis">Družabna igra z barvno kocko za 1–4 igralce</small></span>
         </a>
@@ -356,6 +386,7 @@
       <div class="btnrow">
         <button class="btn btn-blue" type="button" id="cSave">💾 <span data-t="shraniSliko">Shrani sliko</span></button>
         <button class="btn btn-light" type="button" id="cPrintMine">🖨️ <span data-t="natisniMojo">Natisni mojo sliko</span></button>
+        <a class="btn btn-orange" id="cCard" href="#kartica">💌 <span>Pošlji babici</span></a>
         <button class="btn btn-light" type="button" id="cPrintEmpty">📄 <span data-t="natisniPrazno">Natisni prazno</span></button>
       </div>
       <div class="pl-nav">
@@ -401,6 +432,99 @@
         </div>
       </div>
     </section>
+
+    <!-- ================= NALEPKE ================= -->
+    <section id="vStickers" class="hidden">
+      <a class="btn btn-light xs back" href="#domov">← Domov</a>
+      <div class="nalhead">
+        <h2 class="sectitle">⭐ Moje nalepke</h2>
+        <p class="sub">Poslušaj zgodbice, barvaj in igraj – za vsak uspeh dobiš novo nalepko.</p>
+        <div class="nalprog"><i id="nalBar"></i><span id="nalSt">0 / 16</span></div>
+      </div>
+      <div class="nalgrid" id="nalGrid"></div>
+      <div class="nalinfo hidden" id="nalInfo"></div>
+    </section>
+
+    <!-- ================= SPOMIN ================= -->
+    <section id="vMemory" class="hidden">
+      <a class="btn btn-light xs back" href="#domov">← Domov</a>
+      <div class="memhead">
+        <h2 class="sectitle">🧠 Spomin</h2>
+        <div class="memctl">
+          <div class="dchips" id="memLvl">
+            <button type="button" data-l="lahko" class="on">🐣 Lahko<span class="lk"></span></button>
+            <button type="button" data-l="srednje">🐥 Srednje<span class="lk"></span></button>
+            <button type="button" data-l="barvni">🌈 Barvni izziv<span class="lk"></span></button>
+          </div>
+          <div class="dchips" id="memPl">
+            <button type="button" data-p="1" class="on">👧 1 igralec</button>
+            <button type="button" data-p="2">👫 2 igralca</button>
+          </div>
+        </div>
+        <div class="membar">
+          <div id="memSolo" class="memsolo"><span>Poteze <b id="memPoteze">0</b></span><span>Pari <b id="memPari">0 / 3</b></span><small id="memBest"></small></div>
+          <div id="memScore" class="memscore hidden"><span id="memS1" class="on">Igralec 1 <b id="memP1">0</b></span><span id="memS2">Igralec 2 <b id="memP2">0</b></span></div>
+          <button type="button" class="btn btn-light xs" id="memRe">🔄 Znova</button>
+        </div>
+      </div>
+      <div class="memwrap">
+        <div class="memgrid" id="memGrid"></div>
+        <div class="memwin hidden" id="memWin">
+          <div class="mw-card">
+            <div class="mw-stars" id="memStars"></div>
+            <h3 id="memWinT">Bravo!</h3>
+            <p id="memWinB"></p>
+            <div class="mw-liki"><img src="img/liki/rubi.png" alt=""><img src="img/liki/oli.png" alt=""><img src="img/liki/lulu.png" alt=""><img src="img/liki/pino.png" alt=""><img src="img/liki/milo.png" alt=""><img src="img/liki/bruno.png" alt=""></div>
+            <div class="btnrow">
+              <button type="button" class="btn btn-green" id="memAgain">🔄 Igraj znova</button>
+              <button type="button" class="btn btn-orange" id="memNext">⬆️ Težja stopnja</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="sub memhint">Obrni dve karti. Če sta enaki, sta tvoji! Pri barvnem izzivu poišči prijatelja in njegovo barvo.</p>
+    </section>
+
+    <!-- ================= KARTICA ZA BABICO ================= -->
+    <section id="vCard" class="hidden">
+      <a class="btn btn-light xs back" href="#domov">← Domov</a>
+      <h2 class="sectitle">💌 Kartica za babico</h2>
+      <p class="sub">Izberi sliko, napiši sporočilo in pošlji kartico nekomu, ki ga imaš rad.</p>
+      <div class="kgrid">
+        <div class="kprev"><canvas id="kCanvas" width="1600" height="1100" aria-label="Predogled kartice"></canvas></div>
+        <div class="dside">
+          <div class="dl">Za koga?<div class="dchips" id="kKomu"></div></div>
+          <div class="dl">Slika
+            <div class="kslike" id="kSlike"></div>
+            <small class="khint hidden" id="kNoPob">Namig: najprej pobarvaj pobarvanko, pa jo lahko pošlješ na kartici.</small>
+          </div>
+          <div class="dl">Sporočilo<div class="dchips" id="kSpor"></div>
+            <input id="kLastno" class="inp" maxlength="70" placeholder="ali napiši svoje sporočilo …" autocomplete="off"></div>
+          <label class="dl">Od koga?<input id="kOd" class="inp" maxlength="20" placeholder="npr. Ana" autocomplete="off"></label>
+          <div class="dform">
+            <button class="btn btn-green" type="button" id="kSend">📤 <span>Pošlji</span></button>
+            <button class="btn btn-light" type="button" id="kSave">💾 <span>Shrani</span></button>
+            <button class="btn btn-light" type="button" id="kPrint">🖨️ <span>Natisni</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PRAZNOVANJE NALEPKE ================= -->
+    <div class="dospop hidden" id="dosPop" role="dialog" aria-modal="true" aria-labelledby="dosNaslov">
+      <canvas id="dosConf"></canvas>
+      <div class="dos-card">
+        <div class="dos-ribbon">⭐ Nova nalepka ⭐</div>
+        <div class="dosnal" id="dosNal"></div>
+        <h3 id="dosNaslov"></h3>
+        <p id="dosBes"></p>
+        <small id="dosSt"></small>
+        <div class="btnrow">
+          <button type="button" class="btn btn-green" id="dosOk">Super! 🎉</button>
+          <button type="button" class="btn btn-light" id="dosAlbum">⭐ Album</button>
+        </div>
+      </div>
+    </div>
 
     <!-- ================= ADMIN ================= -->
     <section id="vAdmin" class="hidden">
@@ -476,6 +600,9 @@
   <script src="js/app.js"></script>
   <script src="js/barvanje.js"></script>
   <script src="js/diploma.js"></script>
+  <script src="js/dosezki.js"></script>
+  <script src="js/spomin.js"></script>
+  <script src="js/kartica.js"></script>
   <script src="js/admin.js"></script>
   <script src="js/predstran.js"></script>
   <script>window.MP_START();</script>

@@ -79,6 +79,7 @@
     var z = A.zg[cur - 1];
     if (z) $('cTitle').textContent = A.t('pobarvanka') + ' ' + cur + ' · ' + z.naslov[A.lang()];
     $('cBack').href = '#zgodba-' + cur;
+    $('cCard').href = '#kartica-p' + cur;
   }
   function avail() { return A.config.pobarvanke.filter(function (n) { return A.prosto('p', n); }); }
   function prevN() { var a = avail().filter(function (n) { return n < cur; }); return a.length ? a[a.length - 1] : 0; }
@@ -176,6 +177,7 @@
     cx.putImageData(img, 0, 0);
     push({ t: 'f', idx: idx.subarray(0, changed), prev: prev.subarray(0, changed) });
     scheduleSave();
+    if (window.MP_DOS) window.MP_DOS.dogodek('barval', cur);
   }
   function push(u) { undo.push(u); if (undo.length > 25) undo.shift(); }
   $('cUndo').addEventListener('click', function () {
@@ -272,7 +274,7 @@
     if (gest) { if (nPtr < 2) gest = null; tap = null; return; }
     if (tap && e.type === 'pointerup' && !tap.pan) fill(tap.p.x, tap.p.y);
     tap = null;
-    if (drawing) { drawing = false; scheduleSave(); }
+    if (drawing) { drawing = false; scheduleSave(); if (window.MP_DOS) window.MP_DOS.dogodek('barval', cur); }
   }
   col.addEventListener('pointerup', end); col.addEventListener('pointercancel', end);
 

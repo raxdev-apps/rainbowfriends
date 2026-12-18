@@ -26,7 +26,7 @@
   var T = {
     sl: { ime: 'Mavrični prijatelji', nazajZgodba: 'Nazaj na zgodbico', natisniKnjigico: 'Natisni knjigico', pobarvankaZgodba: 'Pobarvaj v aplikaciji ali natisni in barvaj s pravimi barvicami.', heroNaslov: 'Zdravo, mali prijatelj!', heroUvod: 'Poslušaj zgodbice, pobarvaj prijatelje in igraj po Mavričnem travniku.',
       preizkus: 'Brezplačni preizkus', buyNaslov: 'Odkleni celotno zbirko', buyUvod: 'Prva zgodbica, prva pobarvanka in začetek igre so brezplačni. S kodo dobiš vse, za vedno.',
-      perk1: '🎧 10 zvočnih zgodbic', perk2: '🖍️ ' + 8 + ' pobarvank – barvaj ali natisni', perk3: '🎲 Celotna družabna igra', perk4: '🏅 Diploma »Mali prijatelj barv«',
+      perk1: '🎧 10 zvočnih zgodbic', perk2: '🖍️ 10 pobarvank – barvaj ali natisni', perk3: '🎲 Družabna igra in Spomin', perk4: '🏅 Diploma, nalepke in kartice',
       imamKodo: 'Imam kodo', kupi: 'Kupi zbirko', offNaslov: 'Prenesi, vklopi letalski način in uživaj ✈️', prenesi: 'Prenesi', prenesiZnova: 'Posodobi',
       offPripravljeno: 'Vse je shranjeno ✓ Zdaj lahko vklopiš letalski način in uživaš – v avtu, na letalu ali pri babici.', offManjka: 'Enkrat prenesi zbirko (~12 MB), nato deluje brez interneta – tudi v letalskem načinu.',
       offDelno: 'Shranjenih {n} od {m} zgodbic.', offTece: 'Prenašam … {n} / {m}', offNapaka: 'Prenos ni uspel – preverite povezavo in poskusite znova.', offBrezSW: 'Ta brskalnik ne podpira uporabe brez interneta.',
@@ -159,25 +159,31 @@
     var h = (location.hash || '').replace('#', '');
     var m = /^(zgodba|barvaj)-(\d+)$/.exec(h);
     if (m) return { v: m[1], n: Math.min(10, Math.max(1, +m[2])) };
+    var k = /^kartica(?:-(p\d+|z\d+))?$/.exec(h);
+    if (k) return { v: 'kartica', k: k[1] || '' };
+    if (h === 'spomin' || h === 'nalepke') return { v: h };
     if (h === 'natisni' || h === 'admin' || h === 'odkleni' || h === 'predstran' || h === 'domov') return { v: h };
     return { v: odklenjeno() ? 'domov' : 'predstran' };
   }
   function render() {
     var r = parse();
     if (r.v === 'odkleni') { openSheet(); r = { v: 'domov' }; }
-    var map = { predstran: 'vIntro', domov: 'vHome', zgodba: 'vStory', barvaj: 'vColor', natisni: 'vPrint', admin: 'vAdmin' };
-    var changed = view !== r.v + (r.n || '');
+    var map = { predstran: 'vIntro', domov: 'vHome', zgodba: 'vStory', barvaj: 'vColor', natisni: 'vPrint', admin: 'vAdmin', spomin: 'vMemory', nalepke: 'vStickers', kartica: 'vCard' };
+    var changed = view !== r.v + (r.n || '') + (r.k || '');
     document.body.classList.toggle('on-intro', r.v === 'predstran');
     if (window.MP_INTRO) MP_INTRO.active(r.v === 'predstran');
-    ['vIntro', 'vHome', 'vStory', 'vColor', 'vPrint', 'vAdmin'].forEach(function (id) { $(id).classList.toggle('hidden', id !== map[r.v]); });
+    ['vIntro', 'vHome', 'vStory', 'vColor', 'vPrint', 'vAdmin', 'vMemory', 'vStickers', 'vCard'].forEach(function (id) { $(id).classList.toggle('hidden', id !== map[r.v]); });
     if (r.v !== 'zgodba') stopAudio();
     if (r.v === 'domov') renderHome();
     if (r.v === 'zgodba') renderStory(r.n, !changed);
     if (r.v === 'barvaj') { if (changed) window.MP_BARVANJE.open(r.n); else window.MP_BARVANJE.lang(); }
     if (r.v === 'natisni') renderPrint();
     if (r.v === 'admin' && changed && window.MP_ADMIN) window.MP_ADMIN.open();
+    if (r.v === 'spomin' && changed && window.MP_SPOMIN) window.MP_SPOMIN.open();
+    if (r.v === 'nalepke' && window.MP_DOS) { window.MP_DOS.album(); $('nalInfo').classList.add('hidden'); }
+    if (r.v === 'kartica' && changed && window.MP_KARTICA) window.MP_KARTICA.open(r.k);
     if (changed) window.scrollTo(0, 0);
-    view = r.v + (r.n || '');
+    view = r.v + (r.n || '') + (r.k || '');
     current = r.v === 'zgodba' ? r.n : 0;
   }
   window.addEventListener('hashchange', function () { if (location.hash !== '#odkleni') $('sheet').classList.add('hidden'); render(); });
@@ -192,6 +198,7 @@
     $('offCard').classList.toggle('hidden', !ok);
     $('lnkBuy').href = $('lnkBuy2').href = CONFIG.kupiUrl;
     var h = heard();
+    if (window.MP_DOS) window.MP_DOS.osvezi();
     $('storyGrid').innerHTML = ZG.map(function (z) {
       var free = prosto('z', z.st);
       return '<a class="cardimg' + (free ? '' : ' locked') + '" href="#zgodba-' + z.st + '">' +
@@ -277,7 +284,7 @@
   aud.addEventListener('pause', function () { setPlayIcon(false); });
   aud.addEventListener('loadedmetadata', function () { if (isFinite(aud.duration)) $('tDur').textContent = fmt(aud.duration); });
   aud.addEventListener('timeupdate', function () { if (seeking || !aud.duration) return; $('seek').value = aud.currentTime / aud.duration * 100; $('tCur').textContent = fmt(aud.currentTime); });
-  aud.addEventListener('ended', function () { setPlayIcon(false); var h = heard(); h[current] = 1; ls('mp_poslusano', JSON.stringify(h)); });
+  aud.addEventListener('ended', function () { setPlayIcon(false); var h = heard(); h[current] = 1; ls('mp_poslusano', JSON.stringify(h)); if (window.MP_DOS) window.MP_DOS.preveri(); });
   $('seek').addEventListener('input', function () { seeking = true; if (aud.duration) $('tCur').textContent = fmt(aud.duration * this.value / 100); });
   $('seek').addEventListener('change', function () { if (aud.duration) aud.currentTime = aud.duration * this.value / 100; seeking = false; });
   $('btnPrev').addEventListener('click', function () { if (current > 1) go('zgodba-' + (current - 1)); });
@@ -460,7 +467,7 @@
   (function waitRX() {
     if (window.RXCloud) {
       var fb = $('rxFallback'); if (fb) fb.remove();
-      try { RXCloud.init({ app: 'mavricni-prijatelji', keys: ['mp_jezik', 'mp_poslusano'], mount: '#rxSlot', lang: 'sl', theme: 'light', compact: window.innerWidth < 640 }); } catch (e) {}
+      try { RXCloud.init({ app: 'mavricni-prijatelji', keys: ['mp_jezik', 'mp_poslusano', 'mp_dosezki', 'mp_spomin_best'], mount: '#rxSlot', lang: 'sl', theme: 'light', compact: window.innerWidth < 640 }); } catch (e) {}
       if (window.MP_ADMIN) MP_ADMIN.rxReady();
     } else if (w++ < 40) setTimeout(waitRX, 150);
   })();

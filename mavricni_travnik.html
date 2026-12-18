@@ -1765,6 +1765,7 @@
 
       // ================== 12. VICTORY & CONFETTI ==================
       function triggerVictory() {
+        try { localStorage.setItem('mp_travnik_zmage', String((+localStorage.getItem('mp_travnik_zmage') || 0) + 1)); } catch (e) {}
         sfx.victory();
         launchConfetti();
         const stats = $('victoryStats');
