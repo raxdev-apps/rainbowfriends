@@ -154,6 +154,17 @@
     try { sessionStorage.setItem('mp_po_prijavi', 'admin'); } catch (e) {}
     RXCloud.signIn();
   });
+  // Skriti vhod v admin: 5 dotikov na napis v nogi (v 2,5 s) ali Ctrl+Shift+A. Dostop vseeno varuje strežnik (Google račun admina).
+  (function () {
+    var n = 0, t = 0;
+    function odpri() { n = 0; location.hash = 'admin'; }
+    document.addEventListener('click', function (e) {
+      var f = e.target.closest && e.target.closest('footer'); if (!f || e.target.closest('a')) return;
+      var now = Date.now(); n = (now - t > 2500) ? 1 : n + 1; t = now;
+      if (n >= 5) odpri();
+    });
+    document.addEventListener('keydown', function (e) { if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) { e.preventDefault(); odpri(); } });
+  })();
   function rxReady() {
     // po vrnitvi z Google prijave odpri admin
     try { if (sessionStorage.getItem('mp_po_prijavi') === 'admin') { sessionStorage.removeItem('mp_po_prijavi'); location.hash = 'admin'; } } catch (e) {}
