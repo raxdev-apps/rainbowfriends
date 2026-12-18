@@ -371,10 +371,33 @@
       <p class="sub" data-t="natisniUvod">Izberi, kaj želiš natisniti. Deluje tudi »Shrani kot PDF«.</p>
       <div class="plist" id="printList"></div>
       <div class="card box diploma-box">
-        <h3>🏅 <span data-t="diploma">Diploma »Mali prijatelj barv«</span></h3>
-        <div class="dform">
-          <input id="dName" class="inp" maxlength="30" data-ph="imeOtroka" placeholder="Ime otroka">
-          <button class="btn btn-green" type="button" id="btnDiploma">🖨️ <span data-t="natisniDiplomo">Natisni diplomo</span></button>
+        <h3>🏅 <span>Diploma za malega junaka</span></h3>
+        <p class="sub dsub">Vpiši ime, izberi, za kaj jo podeliš, in jo natisni ali shrani kot sliko.</p>
+        <div class="dgrid">
+          <div class="dprev"><canvas id="dCanvas" width="2304" height="1728" aria-label="Predogled diplome"></canvas></div>
+          <div class="dside">
+            <label class="dl">Ime otroka<input id="dName" class="inp" maxlength="24" placeholder="npr. Ana" autocomplete="off"></label>
+            <div class="dl">Za kaj?
+              <div class="dchips" id="dVrsta">
+                <button type="button" data-v="barve" class="on">🌈 Mali prijatelj barv</button>
+                <button type="button" data-v="zgodbe">📚 Poslušal(a) je vse zgodbice</button>
+                <button type="button" data-v="barvanje">🖍️ Mali umetnik</button>
+                <button type="button" data-v="pogum">⭐ Pogumen kot Pino</button>
+              </div>
+            </div>
+            <div class="dl">Deček ali deklica?
+              <div class="dchips" id="dSpol">
+                <button type="button" data-s="m">👦 Deček</button>
+                <button type="button" data-s="z">👧 Deklica</button>
+                <button type="button" data-s="" class="on">Ne izberem</button>
+              </div>
+            </div>
+            <label class="dl">Podeljuje <small>(neobvezno)</small><input id="dOd" class="inp" maxlength="30" placeholder="npr. mami in oči" autocomplete="off"></label>
+            <div class="dform">
+              <button class="btn btn-green" type="button" id="btnDiploma">🖨️ <span>Natisni diplomo</span></button>
+              <button class="btn btn-light" type="button" id="btnDipSave">💾 <span>Shrani sliko</span></button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -452,6 +475,7 @@
   <div class="toast hidden" id="toast"></div>
   <script src="js/app.js"></script>
   <script src="js/barvanje.js"></script>
+  <script src="js/diploma.js"></script>
   <script src="js/admin.js"></script>
   <script src="js/predstran.js"></script>
   <script>window.MP_START();</script>

@@ -332,12 +332,6 @@
     }).join('');
     doPrint('<div class="pp key"><h1>🌈 ' + esc(t('kljucNaslov')) + '</h1><img src="img/liki.jpg"><table>' + rows + '</table><p style="font-size:11pt;color:#7A6A58;margin-top:4mm">○ = ' + esc(t('kljucPobarvaj')) + '</p></div>');
   }
-  function printDiploma() {
-    var name = $('dName').value.trim();
-    var d = new Date(), datum = d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getFullYear();
-    doPrint('<div class="pp dip"><img src="img/diploma.jpg"><div class="dt"><div class="d1">' + esc(t('dipNaslov')) + '</div><div class="d2">' + esc(t('dipPod')) + '</div>' +
-      '<div class="d3">' + esc(name) + '</div><div class="d4">' + esc(t('dipDatum')) + '<br>' + datum + '</div></div></div>');
-  }
   function renderPrint() {
     var ok = odklenjeno();
     var items = ZG.map(function (z) {
@@ -353,9 +347,8 @@
     $('printList').querySelectorAll('[data-act=odkleni]').forEach(function (b) { b.addEventListener('click', openSheet); });
     $('pKey').addEventListener('click', printKey);
     $('pQr').addEventListener('click', printQR);
-    $('btnDiploma').innerHTML = ok ? '🖨️ ' + esc(t('natisniDiplomo')) : '🔒 ' + esc(t('natisniDiplomo'));
+    if (window.MP_DIPLOMA) window.MP_DIPLOMA.refresh(ok);
   }
-  $('btnDiploma').addEventListener('click', function () { if (!odklenjeno()) return openSheet(); printDiploma(); });
 
   /* ================= BREZ INTERNETA ================= */
   var swOk = 'serviceWorker' in navigator && !!window.caches;
