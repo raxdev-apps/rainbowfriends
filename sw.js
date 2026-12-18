@@ -1,6 +1,6 @@
 /* Mavrični prijatelji · service worker (offline)
    Ob vsaki spremembi datotek aplikacije povečaj VERZIJA, da se lupina osveži. */
-const VERZIJA = 'v1.4.0';
+const VERZIJA = 'v1.4.1';
 const LUPINA = 'mp-lupina-' + VERZIJA;
 const ZVOK = 'mp-zvok-v1'; // posnetki ostanejo shranjeni tudi ob novi verziji lupine
 
@@ -20,6 +20,17 @@ const DATOTEKE = [
   'js/barvanje.js',
   'js/admin.js',
   'img/liki.jpg',
+  'img/qr/qr_predstran.png',
+  'img/qr/qr_zgodba_01.png',
+  'img/qr/qr_zgodba_02.png',
+  'img/qr/qr_zgodba_03.png',
+  'img/qr/qr_zgodba_04.png',
+  'img/qr/qr_zgodba_05.png',
+  'img/qr/qr_zgodba_06.png',
+  'img/qr/qr_zgodba_07.png',
+  'img/qr/qr_zgodba_08.png',
+  'img/qr/qr_zgodba_09.png',
+  'img/qr/qr_zgodba_10.png',
   'img/naslovnice/01.jpg',
   'img/pobarvanke/01.jpg',
   'js/podatki.js',

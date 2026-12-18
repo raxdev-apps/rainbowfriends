@@ -15,7 +15,7 @@
     zvokJeziki: ['sl'],                           // jeziki z MP3 v audio/<jezik>/
     brezplacneZgodbe: [1],
     brezplacnePobarvanke: [1],
-    pobarvanke: [1, 2, 3, 4, 6, 8, 9, 10],        // pobarvanke, ki že obstajajo v img/pobarvanke/
+    pobarvanke: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],        // pobarvanke, ki že obstajajo v img/pobarvanke/
     cacheZvok: 'mp-zvok-v1',
     jeziki: ['sl'],                               // zaenkrat samo slovenščina (prevodi EN/DE ostanejo v kodi)
     javniUrl: 'https://raxdev-apps.github.io/rainbowfriends/'
@@ -40,7 +40,7 @@
       kanta: 'Kanta', barvica: 'Barvica', razveljavi: 'Razveljavi', pocisti: 'Počisti', nalagam: 'Nalagam …', shraniSliko: 'Shrani sliko', natisniMojo: 'Natisni mojo sliko', natisniPrazno: 'Natisni prazno',
       pobarvanka: 'Pobarvanka', shranjeno: 'Slika je shranjena!', pocisceno: 'Pobarvanka je spet prazna.',
       natisniNaslov: '🖨️ Natisni na A4', natisniUvod: 'Izberi, kaj želiš natisniti. Deluje tudi »Shrani kot PDF«.', pZgodbica: 'Zgodbica (naslovnica, besedilo, pobarvanka)',
-      pPobarvanka: 'Samo pobarvanka', pKljuc: 'Barvni ključ', pKljucOpis: '6 prijateljev in njihove barve', diploma: 'Diploma »Mali prijatelj barv«', imeOtroka: 'Ime otroka',
+      pPobarvanka: 'Samo pobarvanka', pKljuc: 'Barvni ključ', pKljucOpis: '6 prijateljev in njihove barve', pQr: 'QR kode zgodbic', pQrOpis: 'Nalepke: skeniraj in poslušaj zgodbico', qrSkeniraj: 'Skeniraj in poslušaj', qrPredstran: 'Vse zgodbice', diploma: 'Diploma »Mali prijatelj barv«', imeOtroka: 'Ime otroka',
       natisniDiplomo: 'Natisni diplomo', dipNaslov: 'DIPLOMA', dipPod: 'Mali prijatelj barv', dipDatum: 'Spoznal(a) je vseh 6 Mavričnih prijateljev in njihove barve.',
       kljucNaslov: 'Barvni ključ', kljucPobarvaj: 'Pobarvaj krogec', zaStarse: 'Za starše', sheetUvod: 'Vpiši aktivacijsko kodo, ki si jo prejel ob nakupu.',
       kodaInfo: '1 koda = 1 naprava, dostop za vedno. Po odklepu deluje tudi brez interneta.', nimasKode: 'Še nimaš kode? Kupi zbirko',
@@ -63,7 +63,7 @@
       kanta: 'Bucket', barvica: 'Crayon', razveljavi: 'Undo', pocisti: 'Clear', nalagam: 'Loading …', shraniSliko: 'Save picture', natisniMojo: 'Print my picture', natisniPrazno: 'Print blank',
       pobarvanka: 'Colouring page', shranjeno: 'Picture saved!', pocisceno: 'The page is blank again.',
       natisniNaslov: '🖨️ Print on A4', natisniUvod: 'Choose what to print. “Save as PDF” works too.', pZgodbica: 'Story (cover, text, colouring page)',
-      pPobarvanka: 'Colouring page only', pKljuc: 'Colour key', pKljucOpis: '6 friends and their colours', diploma: '“Little Friend of Colours” diploma', imeOtroka: 'Child’s name',
+      pPobarvanka: 'Colouring page only', pKljuc: 'Colour key', pKljucOpis: '6 friends and their colours', pQr: 'Story QR codes', pQrOpis: 'Stickers: scan and listen to the story', qrSkeniraj: 'Scan and listen', qrPredstran: 'All stories', diploma: '“Little Friend of Colours” diploma', imeOtroka: 'Child’s name',
       natisniDiplomo: 'Print diploma', dipNaslov: 'DIPLOMA', dipPod: 'Little Friend of Colours', dipDatum: 'has met all 6 Rainbow Friends and learned their colours.',
       kljucNaslov: 'Colour key', kljucPobarvaj: 'Colour the circle', zaStarse: 'For parents', sheetUvod: 'Enter the activation code you received with your purchase.',
       kodaInfo: '1 code = 1 device, lifetime access. Once unlocked it also works offline.', nimasKode: 'No code yet? Buy the collection',
@@ -86,7 +86,7 @@
       kanta: 'Füllen', barvica: 'Stift', razveljavi: 'Rückgängig', pocisti: 'Löschen', nalagam: 'Lade …', shraniSliko: 'Bild speichern', natisniMojo: 'Mein Bild drucken', natisniPrazno: 'Leer drucken',
       pobarvanka: 'Ausmalbild', shranjeno: 'Bild gespeichert!', pocisceno: 'Das Bild ist wieder leer.',
       natisniNaslov: '🖨️ Auf A4 drucken', natisniUvod: 'Wähle aus, was du drucken möchtest. „Als PDF speichern“ geht auch.', pZgodbica: 'Geschichte (Titel, Text, Ausmalbild)',
-      pPobarvanka: 'Nur Ausmalbild', pKljuc: 'Farbschlüssel', pKljucOpis: '6 Freunde und ihre Farben', diploma: 'Urkunde „Kleiner Farbenfreund“', imeOtroka: 'Name des Kindes',
+      pPobarvanka: 'Nur Ausmalbild', pKljuc: 'Farbschlüssel', pKljucOpis: '6 Freunde und ihre Farben', pQr: 'QR-Codes der Geschichten', pQrOpis: 'Aufkleber: scannen und zuhören', qrSkeniraj: 'Scannen und zuhören', qrPredstran: 'Alle Geschichten', diploma: 'Urkunde „Kleiner Farbenfreund“', imeOtroka: 'Name des Kindes',
       natisniDiplomo: 'Urkunde drucken', dipNaslov: 'URKUNDE', dipPod: 'Kleiner Farbenfreund', dipDatum: 'kennt alle 6 Regenbogenfreunde und ihre Farben.',
       kljucNaslov: 'Farbschlüssel', kljucPobarvaj: 'Kreis ausmalen', zaStarse: 'Für Eltern', sheetUvod: 'Gib den Aktivierungscode ein, den du beim Kauf erhalten hast.',
       kodaInfo: '1 Code = 1 Gerät, Zugang für immer. Nach dem Freischalten auch offline.', nimasKode: 'Noch keinen Code? Sammlung kaufen',
@@ -300,9 +300,17 @@
     });
   }
   window.MP_PRINT = doPrint;
+  function qrSrc(n) { return 'img/qr/qr_' + (n ? 'zgodba_' + (n < 10 ? '0' : '') + n : 'predstran') + '.png'; }
+  function printQR() {
+    var cards = '<div class="qrc qp"><img src="' + qrSrc(0) + '"><b>🌈 ' + esc(t('ime')) + '</b><small>' + esc(t('qrPredstran')) + '</small></div>';
+    ZG.forEach(function (z) {
+      cards += '<div class="qrc"><img src="' + qrSrc(z.st) + '"><b>' + z.st + '. ' + esc(z.naslov[lang]) + '</b><small>' + esc(t('qrSkeniraj')) + '</small></div>';
+    });
+    doPrint('<div class="pp qrs"><h1>' + esc(t('pQr')) + '</h1><div class="qrg">' + cards + '</div></div>');
+  }
   function pageCover(n) {
     var z = ZG[n - 1];
-    return '<div class="pp cov"><h1>' + esc(z.naslov[lang]) + '</h1><img src="' + img(n, 'naslovnice') + '"><div class="ft">' + esc(t('ime')) + ' · ' + esc(t('zgodbica')) + ' ' + n + ' / 10</div></div>';
+    return '<div class="pp cov"><h1>' + esc(z.naslov[lang]) + '</h1><img src="' + img(n, 'naslovnice') + '"><div class="ft"><span>' + esc(t('ime')) + ' · ' + esc(t('zgodbica')) + ' ' + n + ' / 10</span><span class="qrm"><img src="' + qrSrc(n) + '" alt=""><small>' + esc(t('qrSkeniraj')) + '</small></span></div></div>';
   }
   function pageText(n) {
     var z = ZG[n - 1], paras = (window.MP_BESEDILA_SL || {})[n] || [];
@@ -338,11 +346,13 @@
         (free ? '<button class="btn btn-light xs" data-ps="' + z.st + '">🖨️ ' + esc(t('natisniZgodbico')) + '</button>' + (imaPobarvanko(z.st) ? '<button class="btn btn-light xs" data-pb="' + z.st + '">🖍️</button>' : '') : '<button class="btn btn-light xs" data-act="odkleni">🔒</button>') + '</div></div>';
     }).join('');
     items += '<div class="pitem"><img src="img/liki.jpg" alt="" style="object-fit:contain"><div class="pt"><b>' + esc(t('pKljuc')) + '</b><small>' + esc(t('pKljucOpis')) + '</small></div><div class="pb"><button class="btn btn-light xs" id="pKey">🖨️ ' + esc(t('natisniZgodbico')) + '</button></div></div>';
+    items += '<div class="pitem"><img src="' + qrSrc(0) + '" alt="" style="object-fit:contain;background:#fff"><div class="pt"><b>' + esc(t('pQr')) + '</b><small>' + esc(t('pQrOpis')) + '</small></div><div class="pb"><button class="btn btn-light xs" id="pQr">🖨️ ' + esc(t('natisniZgodbico')) + '</button></div></div>';
     $('printList').innerHTML = items;
     $('printList').querySelectorAll('[data-ps]').forEach(function (b) { b.addEventListener('click', function () { printStory(+b.dataset.ps); }); });
     $('printList').querySelectorAll('[data-pb]').forEach(function (b) { b.addEventListener('click', function () { printBW(+b.dataset.pb); }); });
     $('printList').querySelectorAll('[data-act=odkleni]').forEach(function (b) { b.addEventListener('click', openSheet); });
     $('pKey').addEventListener('click', printKey);
+    $('pQr').addEventListener('click', printQR);
     $('btnDiploma').innerHTML = ok ? '🖨️ ' + esc(t('natisniDiplomo')) : '🔒 ' + esc(t('natisniDiplomo'));
   }
   $('btnDiploma').addEventListener('click', function () { if (!odklenjeno()) return openSheet(); printDiploma(); });

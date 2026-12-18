@@ -233,7 +233,19 @@ table.adm input{min-height:36px;border-radius:10px;border:2px solid var(--line);
   .pp img.full{max-width:100%;max-height:100%;object-fit:contain}
   .pp.cov h1{font-family:'Fredoka';font-size:30pt;margin:0 0 6mm;text-align:center}
   .pp.cov img{max-height:225mm;border-radius:6mm}
-  .pp.cov .ft{margin-top:5mm;font-size:11pt;color:#7A6A58}
+  .pp.cov .ft{margin-top:4mm;font-size:11pt;color:#7A6A58;align-self:stretch;display:flex;justify-content:space-between;align-items:center;padding:0 4mm}
+  .pp.cov .qrm{display:flex;align-items:center;gap:3mm}
+  .pp.cov .qrm img{width:24mm;height:24mm;border-radius:0}
+  .pp.cov .qrm small{font-size:10pt;max-width:24mm;line-height:1.25}
+  .pp.cov img{max-height:214mm}
+  .pp.qrs{justify-content:flex-start}
+  .pp.qrs h1{font-family:'Fredoka';font-size:22pt;margin:0 0 5mm}
+  .qrg{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;width:100%}
+  .qrc{border:.5mm dashed #CBBFA8;border-radius:4mm;padding:3mm;text-align:center;display:flex;flex-direction:column;align-items:center}
+  .qrc img{width:44mm;height:44mm}
+  .qrc b{font-family:'Fredoka';font-size:11pt;line-height:1.2;margin-top:1mm}
+  .qrc small{font-size:9pt;color:#7A6A58;margin-top:1mm}
+  .qrc.qp{background:#FFF7E0}
   .pp.txt{justify-content:flex-start;align-items:stretch;padding:6mm 8mm}
   .pp.txt h1{font-family:'Fredoka';font-size:24pt;margin:0 0 5mm}
   .pp.txt p{font-size:13.5pt;line-height:1.6;margin:0 0 3.5mm}
