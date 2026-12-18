@@ -168,3 +168,18 @@ body:not(.on-intro) .hb-open{display:none}
 @keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.i-rainbow path{stroke-dashoffset:0}.i-title span,.i-badge,.i-lead,.i-cta,.i-friends button{opacity:1}}
 @media(max-width:600px){.i-rainbow{margin-bottom:-4px}.i-hero-in{padding-bottom:150px}}
+
+/* ---------- brez interneta ---------- */
+.i-air{position:relative;overflow:hidden;margin-top:clamp(56px,10vw,100px);text-align:center;border-radius:34px;padding:74px 18px 30px;color:#fff;
+  background:linear-gradient(160deg,#1C7ED6 0%,#4DABF7 55%,#A5D8FF 100%);border:5px solid #fff;box-shadow:var(--shadow)}
+.i-air h2{font-size:clamp(26px,5vw,44px);line-height:1.08;position:relative;z-index:1;text-shadow:0 3px 0 rgba(0,0,0,.12)}
+.i-air p{max-width:620px;margin:16px auto 0;font-size:clamp(15px,2vw,17.5px);opacity:.95;position:relative;z-index:1}
+.air-plane{position:absolute;top:12px;left:-60px;font-size:40px;animation:fly 9s linear infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+@keyframes fly{0%{transform:translate(0,30px) rotate(8deg)}50%{transform:translate(55vw,0) rotate(-4deg)}100%{transform:translate(115vw,24px) rotate(6deg)}}
+.air-steps{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap;position:relative;z-index:1}
+.air-steps div{background:rgba(255,255,255,.95);color:var(--ink);border-radius:22px;padding:14px 16px;min-width:150px;box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.air-steps span{font-size:32px;display:block}
+.air-steps b{font-family:'Fredoka';font-size:18px;display:block}
+.air-steps small{color:#7A6A58;font-size:13px}
+.air-steps i{font-style:normal;font-size:26px;font-weight:800;opacity:.9}
+@media(max-width:560px){.air-steps i{transform:rotate(90deg);width:100%}}
