@@ -11,7 +11,7 @@
     // !!! PRED PRODAJO: false. V testnem načinu deluje koda TEST-MAVRICA in admin hrani kode samo v brskalniku.
     testniNacin: false,
     testnaKoda: 'TEST-MAVRICA',
-    kupiUrl: 'https://raxdev-apps.github.io/',   // povezava do nakupa (Etsy, Payhip, Stripe …)
+    kupiUrl: 'https://raxdev-apps.github.io/#kontakt',   // povezava do nakupa (Etsy, Payhip, Stripe …)
     zvokJeziki: ['sl'],                           // jeziki z MP3 v audio/<jezik>/
     brezplacneZgodbe: [1],
     brezplacnePobarvanke: [1],
