@@ -47,7 +47,7 @@
   /* --- odpri pobarvanko --- */
   function open(n) {
     if (!A.imaPobarvanko(n) || !A.prosto('p', n)) { location.hash = A.imaPobarvanko(n) ? 'odkleni' : 'domov'; return; }
-    cur = n; undo = []; mask = null;
+    cur = n; undo = []; mask = null; z = 1; tx = 0; ty = 0; apply();
     var token = ++loadToken;
     lang();
     $('cLoad').classList.remove('hidden');
@@ -106,6 +106,34 @@
     }
     return out;
   }
+  // Majhni beli otočki, ki jih z vseh strani obdaja pobarvano območje (dlaka, črtice, dvojne črte),
+  // se pobarvajo zraven, da otroku ne ostanejo bele pike. Otočki s temnimi deli (oči, zenice) ostanejo.
+  var OTOK = 2600;
+  function otocki(list, seen) {
+    var x0 = W, y0 = H, x1 = 0, y1 = 0, i, p, px, py;
+    for (i = 0; i < list.length; i++) { p = list[i]; px = p % W; py = (p - px) / W; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
+    if (x1 - x0 < 4 || y1 - y0 < 4) return list;
+    var mark = new Uint8Array(W * H), stack = [], q, qx, k, nb;
+    function grow(st) {   // vrne seznam točk komponente ~seen znotraj okvirja; -1 na koncu, če se dotika roba
+      var comp = [], edge = false, dark = false; stack.length = 0; stack.push(st); mark[st] = 1;
+      while (stack.length) {
+        q = stack.pop(); comp.push(q); qx = q % W; var qy = (q - qx) / W;
+        if (mask[q] && !seen[q]) dark = true;
+        if (qx <= x0 || qx >= x1 || qy <= y0 || qy >= y1) edge = true;
+        nb = [qx > x0 ? q - 1 : -1, qx < x1 ? q + 1 : -1, qy > y0 ? q - W : -1, qy < y1 ? q + W : -1];
+        for (k = 0; k < 4; k++) { var v = nb[k]; if (v >= 0 && !mark[v] && !seen[v]) { mark[v] = 1; stack.push(v); } }
+        if (comp.length > OTOK && edge) break;
+      }
+      return { pts: comp, ok: !edge && !dark && comp.length <= OTOK };
+    }
+    var add = [];
+    for (py = y0; py <= y1; py++) for (px = x0; px <= x1; px++) {
+      p = py * W + px; if (seen[p] || mark[p]) continue;
+      var c = grow(p);
+      if (c.ok) for (i = 0; i < c.pts.length; i++) add.push(c.pts[i]);
+    }
+    return add.length ? list.concat(add) : list;
+  }
   function hexRGB(h) { var n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
   function fill(x, y) {
     if (!mask) return;
@@ -139,6 +167,7 @@
       }
       list = list.concat(nxt); edge = nxt;
     }
+    list = otocki(list, seen);
     var img = cx.getImageData(0, 0, W, H), px32 = new Uint32Array(img.data.buffer);
     var rgb = hexRGB(color), val = (255 << 24) | (rgb[2] << 16) | (rgb[1] << 8) | rgb[0];
     var idx = new Uint32Array(list.length), prev = new Uint32Array(list.length), changed = 0;
@@ -164,28 +193,88 @@
     dbDel('p' + cur); U.toast(A.t('pocisceno'));
   });
 
+  /* --- povečava (zoom) in premik --- */
+  var wrap = $('cWrap'), stage = $('cStage'), z = 1, tx = 0, ty = 0, ZMAX = 5;
+  function apply(anim) {
+    var w = wrap.clientWidth, h = wrap.clientHeight;
+    z = Math.min(ZMAX, Math.max(1, z));
+    tx = Math.min(0, Math.max(w - w * z, tx)); ty = Math.min(0, Math.max(h - h * z, ty));
+    stage.style.transition = anim ? 'transform .2s ease' : 'none';
+    stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + z + ')';
+    $('zOut').disabled = z <= 1.001; $('zIn').disabled = z >= ZMAX - .001; $('zFit').classList.toggle('hidden', z <= 1.001);
+    $('zPct').textContent = Math.round(z * 100) + ' %';
+  }
+  function zoomAt(nz, cxp, cyp, anim) {   // cxp, cyp: točka v koordinatah okvirja, ki ostane na mestu
+    nz = Math.min(ZMAX, Math.max(1, nz));
+    tx = cxp - (cxp - tx) * nz / z; ty = cyp - (cyp - ty) * nz / z; z = nz; apply(anim);
+  }
+  function resetZoom() { z = 1; tx = 0; ty = 0; apply(true); }
+  $('zIn').addEventListener('click', function () { zoomAt(z * 1.6, wrap.clientWidth / 2, wrap.clientHeight / 2, true); });
+  $('zOut').addEventListener('click', function () { zoomAt(z / 1.6, wrap.clientWidth / 2, wrap.clientHeight / 2, true); });
+  $('zFit').addEventListener('click', resetZoom);
+  wrap.addEventListener('wheel', function (e) {   // pinch na sledilni ploščici ali Ctrl + kolešček
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    var r = wrap.getBoundingClientRect();
+    zoomAt(z * Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  window.addEventListener('resize', function () { apply(); });
+
   /* --- dotik / miška --- */
-  var drawing = false, lx0 = 0, ly0 = 0;
+  var drawing = false, lx0 = 0, ly0 = 0, ptrs = {}, nPtr = 0, gest = null, tap = null;
   function pt(e) { var r = col.getBoundingClientRect(); return { x: Math.floor((e.clientX - r.left) / r.width * W), y: Math.floor((e.clientY - r.top) / r.height * H) }; }
+  function two() { var a = []; for (var k in ptrs) a.push(ptrs[k]); return a; }
+  function gestStart() {
+    var a = two(), r = wrap.getBoundingClientRect();
+    gest = { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, mx: (a[0].x + a[1].x) / 2 - r.left, my: (a[0].y + a[1].y) / 2 - r.top, z: z, tx: tx, ty: ty };
+  }
   col.addEventListener('pointerdown', function (e) {
     e.preventDefault();
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY }; nPtr++;
+    try { col.setPointerCapture(e.pointerId); } catch (er) {}
+    if (nPtr === 2) {           // dva prsta: povečava; prekliči začeto potezo
+      if (drawing) { drawing = false; var u = undo.pop(); if (u && u.img) cx.putImageData(u.img, 0, 0); }
+      tap = null; gestStart(); return;
+    }
+    if (nPtr > 2) return;
     var p = pt(e);
     if (p.x < 0 || p.y < 0 || p.x >= W || p.y >= H) return;
-    if (mode === 'fill') { fill(p.x, p.y); return; }
+    if (mode === 'fill') { tap = { x: e.clientX, y: e.clientY, p: p, tx: tx, ty: ty, pan: false }; return; }
     push({ t: 'b', img: cx.getImageData(0, 0, W, H) });
     drawing = true; lx0 = p.x; ly0 = p.y;
-    try { col.setPointerCapture(e.pointerId); } catch (er) {}
     cx.fillStyle = color; cx.beginPath(); cx.arc(p.x, p.y, size / 2, 0, Math.PI * 2); cx.fill();
   });
   col.addEventListener('pointermove', function (e) {
+    if (!ptrs[e.pointerId]) return;
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (gest && nPtr >= 2) {
+      var a = two(), r = wrap.getBoundingClientRect();
+      var d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), mx = (a[0].x + a[1].x) / 2 - r.left, my = (a[0].y + a[1].y) / 2 - r.top;
+      var nz = Math.min(ZMAX, Math.max(1, gest.z * d / gest.d));
+      tx = mx - (gest.mx - gest.tx) * nz / gest.z; ty = my - (gest.my - gest.ty) * nz / gest.z; z = nz; apply();
+      return;
+    }
+    if (tap) {                  // kanta: premik z enim prstom pri povečavi = premik slike
+      var dx = e.clientX - tap.x, dy = e.clientY - tap.y;
+      if (!tap.pan && Math.hypot(dx, dy) > 10 && z > 1.001) tap.pan = true;
+      if (tap.pan) { tx = tap.tx + dx; ty = tap.ty + dy; apply(); }
+      return;
+    }
     if (!drawing) return;
     var p = pt(e);
     cx.strokeStyle = color; cx.lineWidth = size; cx.lineCap = 'round'; cx.lineJoin = 'round';
     cx.beginPath(); cx.moveTo(lx0, ly0); cx.lineTo(p.x, p.y); cx.stroke();
     lx0 = p.x; ly0 = p.y;
   });
-  function end() { if (drawing) { drawing = false; scheduleSave(); } }
-  col.addEventListener('pointerup', end); col.addEventListener('pointercancel', end); col.addEventListener('pointerleave', end);
+  function end(e) {
+    if (!ptrs[e.pointerId]) return;
+    delete ptrs[e.pointerId]; nPtr = Math.max(0, nPtr - 1);
+    if (gest) { if (nPtr < 2) gest = null; tap = null; return; }
+    if (tap && e.type === 'pointerup' && !tap.pan) fill(tap.p.x, tap.p.y);
+    tap = null;
+    if (drawing) { drawing = false; scheduleSave(); }
+  }
+  col.addEventListener('pointerup', end); col.addEventListener('pointercancel', end);
 
   /* --- izvoz, tisk --- */
   function composite() {

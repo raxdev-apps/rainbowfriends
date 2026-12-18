@@ -341,8 +341,16 @@
         <div class="pal" id="pal"></div>
       </div>
       <div class="cwrap" id="cWrap">
-        <canvas id="cCol" width="900" height="1200"></canvas>
-        <canvas id="cLine" width="900" height="1200"></canvas>
+        <div class="cstage" id="cStage">
+          <canvas id="cCol" width="900" height="1200"></canvas>
+          <canvas id="cLine" width="900" height="1200"></canvas>
+        </div>
+        <div class="zoom" aria-label="Povečava">
+          <button type="button" id="zOut" aria-label="Pomanjšaj">−</button>
+          <span id="zPct">100 %</span>
+          <button type="button" id="zIn" aria-label="Povečaj">+</button>
+          <button type="button" id="zFit" class="hidden" aria-label="Cela slika">⤢</button>
+        </div>
         <div class="cload" id="cLoad" data-t="nalagam">Nalagam …</div>
       </div>
       <div class="btnrow">
