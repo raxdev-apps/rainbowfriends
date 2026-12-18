@@ -455,7 +455,7 @@
   var w = 0;
   (function waitRX() {
     if (window.RXCloud) {
-      try { RXCloud.init({ app: 'mavricni-prijatelji', keys: ['mp_jezik', 'mp_poslusano'], mount: '#rxSlot', lang: lang === 'sl' ? 'sl' : 'en' }); } catch (e) {}
+      try { RXCloud.init({ app: 'mavricni-prijatelji', keys: ['mp_jezik', 'mp_poslusano'], mount: '#rxSlot', lang: 'sl', theme: 'light', compact: window.innerWidth < 640 }); } catch (e) {}
       if (window.MP_ADMIN) MP_ADMIN.rxReady();
     } else if (w++ < 40) setTimeout(waitRX, 150);
   })();

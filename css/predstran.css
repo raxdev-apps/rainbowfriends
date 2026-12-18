@@ -183,3 +183,4 @@ body:not(.on-intro) .hb-open{display:none}
 .air-steps small{color:#7A6A58;font-size:13px}
 .air-steps i{font-style:normal;font-size:26px;font-weight:800;opacity:.9}
 @media(max-width:560px){.air-steps i{transform:rotate(90deg);width:100%}}
+@media(max-width:420px){.brand .t1{font-size:15px}.brand img{width:36px;height:36px}.hbtn{padding:0 11px}.hdr{gap:6px}.hdr-r{gap:6px}}
