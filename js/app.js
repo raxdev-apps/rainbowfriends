@@ -359,7 +359,7 @@
       '<li>Po zgodbici naj otrok pobarva istega prijatelja – v aplikaciji ali na papirju.</li>' +
       '<li>Pod »Natisni« najdete knjigice, pobarvanke, barvni ključ, QR kode in diplomo za A4.</li>' +
       '<li>Ob menjavi telefona nam pišite s kodo in jo ponastavimo.</li></ul>' +
-      '<div class="nf"><div class="nl">' + liki + '</div><p>Pomoč: janez.rakovec28@gmail.com · RAXDEV</p></div>' +
+      '<div class="nf"><div class="nl">' + liki + '</div><p>Pomoč: info@raxdevlab.com · RAXDEV</p></div>' +
       '</div>');
   }
   function renderPrint() {
