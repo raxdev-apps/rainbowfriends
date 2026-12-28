@@ -127,7 +127,7 @@
     // liki spodaj desno
     if (paper && paper.width) g.drawImage(paper, W - 250, H - 260, 210, 210);
     g.fillStyle = '#9A8B78'; g.font = "700 22px 'Nunito',sans-serif"; g.textAlign = 'left';
-    g.fillText('Mavrični prijatelji · raxdev-apps.github.io/rainbowfriends', 110, H - 46);
+    g.fillText('Mavrični prijatelji · raxdevlab.com/rainbowfriends', 110, H - 46);
   }
 
   /* --- obrazec --- */

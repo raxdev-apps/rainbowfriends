@@ -11,14 +11,14 @@
     // !!! PRED PRODAJO: false. V testnem načinu deluje koda TEST-MAVRICA in admin hrani kode samo v brskalniku.
     testniNacin: false,
     testnaKoda: 'TEST-MAVRICA',
-    kupiUrl: 'https://raxdev-apps.github.io/#kontakt',   // povezava do nakupa (Etsy, Payhip, Stripe …)
+    kupiUrl: 'https://raxdevlab.com/#kontakt',   // povezava do nakupa (Etsy, Payhip, Stripe …)
     zvokJeziki: ['sl'],                           // jeziki z MP3 v audio/<jezik>/
     brezplacneZgodbe: [1],
     brezplacnePobarvanke: [1],
     pobarvanke: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],        // pobarvanke, ki že obstajajo v img/pobarvanke/
     cacheZvok: 'mp-zvok-v1',
     jeziki: ['sl'],                               // zaenkrat samo slovenščina (prevodi EN/DE ostanejo v kodi)
-    javniUrl: 'https://raxdev-apps.github.io/rainbowfriends/'
+    javniUrl: 'https://raxdevlab.com/rainbowfriends/'
   };
   window.MP_CONFIG = CONFIG;
 
@@ -340,7 +340,7 @@
     doPrint('<div class="pp key"><h1>🌈 ' + esc(t('kljucNaslov')) + '</h1><img src="img/liki.jpg"><table>' + rows + '</table><p style="font-size:11pt;color:#7A6A58;margin-top:4mm">○ = ' + esc(t('kljucPobarvaj')) + '</p></div>');
   }
   function printParents() {
-    var url = 'raxdev-apps.github.io/rainbowfriends';
+    var url = 'raxdevlab.com/rainbowfriends';
     var liki = ['rubi', 'oli', 'lulu', 'pino', 'milo', 'bruno'].map(function (id) { return '<img src="img/liki/' + id + '.png" alt="">'; }).join('');
     doPrint('<div class="pp nav">' +
       '<div class="nh"><img class="ni" src="icons/icon-192.png" alt=""><div><h1>Mavrični prijatelji</h1><p>Kako začeti · navodila za starše</p></div><img class="nq" src="' + qrSrc(0) + '" alt=""></div>' +
@@ -498,7 +498,7 @@
   })();
 
   $('rxFallback').addEventListener('click', function () {
-    toast(navigator.onLine ? 'Google prijava deluje na raxdev-apps.github.io/rainbowfriends' : 'Za prijavo z Google potrebuješ internet.');
+    toast(navigator.onLine ? 'Google prijava deluje na raxdevlab.com/rainbowfriends' : 'Za prijavo z Google potrebuješ internet.');
   });
   window.MP_APP = { avatar: avatar, liki: LIKI, t: t, lang: function () { return lang; }, odklenjeno: odklenjeno, prosto: prosto, imaPobarvanko: imaPobarvanko, render: render, config: CONFIG, zg: ZG, img: img };
 
